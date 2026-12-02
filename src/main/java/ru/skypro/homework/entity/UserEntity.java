@@ -23,7 +23,7 @@ public class UserEntity {
     private String phone;
 
     @Enumerated(EnumType.STRING)
-    private ru.skypro.homework.dto.Role role;
+    private Role role;
 
     private String image;
 

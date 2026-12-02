@@ -1,0 +1,59 @@
+package ru.skypro.homework.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import ru.skypro.homework.dto.*;
+import ru.skypro.homework.entity.UserEntity;
+import ru.skypro.homework.mapper.UserMapper;
+import ru.skypro.homework.repository.UserRepository;
+import ru.skypro.homework.service.UserService;
+
+import java.io.IOException;
+
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public User getUser(String email) {
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+        return userMapper.toDto(user);
+    }
+
+    @Override
+    public UpdateUser updateUser(String email, UpdateUser updateUser) {
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+
+        user.setFirstName(updateUser.getFirstName());
+        user.setLastName(updateUser.getLastName());
+        user.setPhone(updateUser.getPhone());
+
+        userRepository.save(user);
+        return updateUser;
+    }
+
+    @Override
+    public void updatePassword(String email, NewPassword newPassword) {
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+
+        if (!passwordEncoder.matches(newPassword.getCurrentPassword(), user.getPassword())) {
+            throw new RuntimeException("Неверный текущий пароль");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword.getNewPassword()));
+        userRepository.save(user);
+    }
+
+    @Override
+    public void updateUserImage(String email, MultipartFile image) throws IOException {
+    }
+}
