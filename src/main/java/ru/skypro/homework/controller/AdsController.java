@@ -2,8 +2,11 @@ package ru.skypro.homework.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
 
 @RestController
@@ -17,15 +20,19 @@ public class AdsController {
         return ResponseEntity.ok(new Ads());
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Добавление объявления")
-    public ResponseEntity<Ad> addAd(@RequestBody CreateOrUpdateAd createAd) {
-        return ResponseEntity.ok(new Ad());
+    public ResponseEntity<Ad> addAd(
+            @RequestPart("properties") CreateOrUpdateAd properties,
+            @RequestPart("image") MultipartFile image) {
+        Ad ad = new Ad();
+        ad.setPk(1); // Заглушка: показываем, что вернули ID созданного объявления
+        return ResponseEntity.status(HttpStatus.CREATED).body(ad);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Получение информации об объявлении")
-    public ResponseEntity<ExtendedAd> getAd(@PathVariable Integer id) {
+    public ResponseEntity<ExtendedAd> getAds(@PathVariable Integer id) {
         return ResponseEntity.ok(new ExtendedAd());
     }
 
@@ -37,7 +44,7 @@ public class AdsController {
 
     @PatchMapping("/{id}")
     @Operation(summary = "Обновление информации об объявлении")
-    public ResponseEntity<Ad> updateAd(@PathVariable Integer id, @RequestBody CreateOrUpdateAd updateAd) {
+    public ResponseEntity<Ad> updateAds(@PathVariable Integer id, @RequestBody CreateOrUpdateAd updateAd) {
         return ResponseEntity.ok(new Ad());
     }
 
@@ -45,5 +52,13 @@ public class AdsController {
     @Operation(summary = "Получение объявлений авторизованного пользователя")
     public ResponseEntity<Ads> getAdsMe() {
         return ResponseEntity.ok(new Ads());
+    }
+
+    @PatchMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Обновление картинки объявления")
+    public ResponseEntity<byte[]> updateImage(@PathVariable Integer id, @RequestParam("image") MultipartFile image) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new byte[0]);
     }
 }

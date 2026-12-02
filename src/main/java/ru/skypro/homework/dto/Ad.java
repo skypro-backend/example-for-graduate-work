@@ -20,4 +20,7 @@ public class Ad {
 
     @Schema(description = "заголовок объявления", example = "Продам телефон")
     private String title;
+
+    public void setPk(int i) {
+    }
 }

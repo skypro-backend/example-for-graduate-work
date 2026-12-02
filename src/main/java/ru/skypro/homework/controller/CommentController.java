@@ -26,7 +26,7 @@ public class CommentController {
     @DeleteMapping("/{adId}/comments/{commentId}")
     @Operation(summary = "Удаление комментария")
     public ResponseEntity<Void> deleteComment(@PathVariable Integer adId, @PathVariable Integer commentId) {
-        return ResponseEntity.ok().build(); // По спецификации возвращает 200 OK
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 
     @PatchMapping("/{adId}/comments/{commentId}")
