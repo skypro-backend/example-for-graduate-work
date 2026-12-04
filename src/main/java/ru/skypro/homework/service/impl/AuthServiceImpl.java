@@ -22,11 +22,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public boolean login(String userName, String password) {
-        if (!manager.userExists(userName)) {
+        if (!manager.userExists(userName)) { // есть ли такой логин в HashMap;
             return false;
         }
         UserDetails userDetails = manager.loadUserByUsername(userName);
-        return encoder.matches(password, userDetails.getPassword());
+        return encoder.matches(password, userDetails.getPassword()); //проверка BCrypt-пароля: хеши не сравнивают через equals.
     }
 
     @Override
@@ -36,7 +36,7 @@ public class AuthServiceImpl implements AuthService {
         }
         manager.createUser(
                 User.builder()
-                        .passwordEncoder(this.encoder::encode)
+                        .passwordEncoder(this.encoder::encode) //закодирует передаваемый пароль BCrypt'ом перед сохранением
                         .password(register.getPassword())
                         .username(register.getUsername())
                         .roles(register.getRole().name())
