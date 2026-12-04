@@ -1,6 +1,9 @@
 package ru.skypro.homework.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import ru.skypro.homework.dto.*;
 import ru.skypro.homework.entity.AdEntity;
@@ -55,6 +58,11 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     public void deleteComment(Integer adId, Integer commentId) {
+        CommentEntity comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new RuntimeException("Комментарий не найден"));
+
+        checkAccess(comment.getAuthor().getEmail());
+
         commentRepository.deleteById(commentId);
     }
 
@@ -63,8 +71,22 @@ public class CommentServiceImpl implements CommentService {
         CommentEntity comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new RuntimeException("Комментарий не найден"));
 
+        checkAccess(comment.getAuthor().getEmail());
+
         comment.setText(updateComment.getText());
-        CommentEntity saved = commentRepository.save(comment);
-        return commentMapper.toDto(saved);
+        return commentMapper.toDto(commentRepository.save(comment));
+    }
+
+    private void checkAccess(String ownerEmail) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) throw new AccessDeniedException("Не авторизован");
+
+        String currentUsername = auth.getName();
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!ownerEmail.equals(currentUsername) && !isAdmin) {
+            throw new AccessDeniedException("У вас нет прав на изменение этого комментария");
+        }
     }
 }

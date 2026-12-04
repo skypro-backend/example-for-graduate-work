@@ -1,6 +1,9 @@
 package ru.skypro.homework.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
@@ -42,7 +45,6 @@ public class AdServiceImpl implements AdService {
 
         AdEntity adEntity = adMapper.toEntity(createAd);
         adEntity.setAuthor(author);
-        // adEntity.setImage(...); // Заглушка для картинки
 
         AdEntity saved = adRepository.save(adEntity);
         return adMapper.toDto(saved);
@@ -75,20 +77,46 @@ public class AdServiceImpl implements AdService {
         AdEntity ad = adRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
 
+        checkAccess(ad.getAuthor().getEmail());
+
         ad.setTitle(updateAd.getTitle());
         ad.setPrice(updateAd.getPrice());
         ad.setDescription(updateAd.getDescription());
-
-        AdEntity saved = adRepository.save(ad);
-        return adMapper.toDto(saved);
+        return adMapper.toDto(adRepository.save(ad));
     }
 
     @Override
     public void removeAd(Integer id) {
+        AdEntity ad = adRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+
+        checkAccess(ad.getAuthor().getEmail());
+
         adRepository.deleteById(id);
     }
 
     @Override
     public void updateImage(Integer id, MultipartFile image) throws IOException {
+        AdEntity ad = adRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+
+        checkAccess(ad.getAuthor().getEmail());
+    }
+
+    private void checkAccess(String ownerEmail) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null) {
+            throw new AccessDeniedException("Пользователь не авторизован");
+        }
+
+        String currentUsername = auth.getName(); // email текущего пользователя
+
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!ownerEmail.equals(currentUsername) && !isAdmin) {
+            throw new AccessDeniedException("У вас нет прав на изменение этого ресурса");
+        }
     }
 }

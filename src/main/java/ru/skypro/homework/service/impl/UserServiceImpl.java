@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
 import ru.skypro.homework.entity.UserEntity;
+import ru.skypro.homework.exception.InvalidPasswordException;
 import ru.skypro.homework.mapper.UserMapper;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.UserService;
@@ -37,7 +38,7 @@ public class UserServiceImpl implements UserService {
         user.setPhone(updateUser.getPhone());
 
         userRepository.save(user);
-        return updateUser;
+        return userMapper.toUpdateDto(user);
     }
 
     @Override
@@ -46,7 +47,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
 
         if (!passwordEncoder.matches(newPassword.getCurrentPassword(), user.getPassword())) {
-            throw new RuntimeException("Неверный текущий пароль");
+            throw new InvalidPasswordException("Неверный текущий пароль");
         }
 
         user.setPassword(passwordEncoder.encode(newPassword.getNewPassword()));

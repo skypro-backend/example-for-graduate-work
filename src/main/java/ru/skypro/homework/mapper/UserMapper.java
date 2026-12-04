@@ -4,6 +4,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 import ru.skypro.homework.dto.Register;
+import ru.skypro.homework.dto.UpdateUser;
 import ru.skypro.homework.dto.User;
 import ru.skypro.homework.entity.UserEntity;
 
@@ -11,6 +12,8 @@ import ru.skypro.homework.entity.UserEntity;
 public interface UserMapper {
 
     User toDto(UserEntity entity);
+
+    UpdateUser toUpdateDto(UserEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "image", ignore = true)
