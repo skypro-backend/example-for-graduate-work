@@ -2,36 +2,44 @@ package ru.skypro.homework.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.skypro.homework.dto.*;
+import ru.skypro.homework.dto.Comment;
+import ru.skypro.homework.dto.Comments;
+import ru.skypro.homework.dto.CreateOrUpdateComment;
+import ru.skypro.homework.service.CommentService;
 
 @RestController
 @RequestMapping("/ads")
-@Tag(name = "Комментарии", description = "Контроллер для работы с комментариями")
+@RequiredArgsConstructor
+@Tag(name = "Комментарии")
 public class CommentController {
+
+    private final CommentService commentService;
 
     @GetMapping("/{id}/comments")
     @Operation(summary = "Получение комментариев объявления")
     public ResponseEntity<Comments> getComments(@PathVariable Integer id) {
-        return ResponseEntity.ok(new Comments());
+        return ResponseEntity.ok(commentService.getComments(id));
     }
 
     @PostMapping("/{id}/comments")
     @Operation(summary = "Добавление комментария")
     public ResponseEntity<Comment> addComment(@PathVariable Integer id, @RequestBody CreateOrUpdateComment comment) {
-        return ResponseEntity.ok(new Comment());
+        return ResponseEntity.ok(commentService.addComment(id, comment));
     }
 
     @DeleteMapping("/{adId}/comments/{commentId}")
     @Operation(summary = "Удаление комментария")
     public ResponseEntity<Void> deleteComment(@PathVariable Integer adId, @PathVariable Integer commentId) {
-        return ResponseEntity.noContent().build(); // 204 No Content
+        commentService.deleteComment(adId, commentId);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{adId}/comments/{commentId}")
     @Operation(summary = "Обновление комментария")
     public ResponseEntity<Comment> updateComment(@PathVariable Integer adId, @PathVariable Integer commentId, @RequestBody CreateOrUpdateComment comment) {
-        return ResponseEntity.ok(new Comment());
+        return ResponseEntity.ok(commentService.updateComment(adId, commentId, comment));
     }
 }

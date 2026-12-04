@@ -1,22 +1,31 @@
 package ru.skypro.homework.mapper;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import ru.skypro.homework.dto.Register;
+import ru.skypro.homework.dto.UpdateUser;
 import ru.skypro.homework.dto.User;
 import ru.skypro.homework.entity.UserEntity;
 
-@Component
-public class UserMapper {
+@Mapper(componentModel = "spring")
+public interface UserMapper {
 
-    public User toDto(UserEntity entity) {
-        if (entity == null) return null;
-        User dto = new User();
-        dto.setId(entity.getId());
-        dto.setEmail(entity.getEmail());
-        dto.setFirstName(entity.getFirstName());
-        dto.setLastName(entity.getLastName());
-        dto.setPhone(entity.getPhone());
-        dto.setRole(entity.getRole() != null ? entity.getRole().name() : null); // Enum -> String
-        dto.setImage(entity.getImage());
-        return dto;
-    }
+    User toDto(UserEntity entity);
+
+    @Mapping(target = "id", ignore = true) // ID генерируется базой
+    @Mapping(target = "ads", ignore = true) // Связи игнорируем при создании
+    @Mapping(target = "comments", ignore = true)
+    @Mapping(target = "role", ignore = true) // Роль устанавливается отдельно
+    @Mapping(target = "image", ignore = true)
+    UserEntity toEntity(Register register);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "email", ignore = true) // Email обычно не меняется
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    @Mapping(target = "image", ignore = true)
+    @Mapping(target = "ads", ignore = true)
+    @Mapping(target = "comments", ignore = true)
+    void updateEntityFromDto(UpdateUser dto, @MappingTarget UserEntity entity);
 }

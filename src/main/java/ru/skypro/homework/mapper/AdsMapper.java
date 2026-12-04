@@ -1,39 +1,30 @@
 package ru.skypro.homework.mapper;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import ru.skypro.homework.dto.Ad;
+import ru.skypro.homework.dto.CreateOrUpdateAd;
 import ru.skypro.homework.dto.ExtendedAd;
 import ru.skypro.homework.entity.AdsEntity;
 
-@Component
-public class AdsMapper {
+@Mapper(componentModel = "spring")
+public interface AdsMapper {
 
-    public Ad toDto(AdsEntity entity) {
-        if (entity == null) return null;
-        Ad dto = new Ad();
-        dto.setPk(entity.getPk());
-        dto.setTitle(entity.getTitle());
-        dto.setPrice(entity.getPrice());
-        dto.setImage(entity.getImage());
-        dto.setAuthor(entity.getAuthor() != null ? entity.getAuthor().getId() : null);
-        return dto;
-    }
+    @Mapping(target = "author", source = "author.id") // <-- Явно указываем, что author = это ID автора
+    Ad toDto(AdsEntity entity);
 
-    public ExtendedAd toExtendedDto(AdsEntity entity) {
-        if (entity == null) return null;
-        ExtendedAd dto = new ExtendedAd();
-        dto.setPk(entity.getPk());
-        dto.setTitle(entity.getTitle());
-        dto.setPrice(entity.getPrice());
-        dto.setDescription(entity.getDescription());
-        dto.setImage(entity.getImage());
+    @Mapping(target = "authorFirstName", source = "author.firstName")
+    @Mapping(target = "authorLastName", source = "author.lastName")
+    @Mapping(target = "email", source = "author.email")
+    @Mapping(target = "phone", source = "author.phone")
+    ExtendedAd toExtendedDto(AdsEntity entity);
 
-        if (entity.getAuthor() != null) {
-            dto.setEmail(entity.getAuthor().getEmail());
-            dto.setPhone(entity.getAuthor().getPhone());
-            dto.setAuthorFirstName(entity.getAuthor().getFirstName());
-            dto.setAuthorLastName(entity.getAuthor().getLastName());
-        }
-        return dto;
-    }
+    @Mapping(target = "pk", ignore = true)
+    @Mapping(target = "author", ignore = true)
+    AdsEntity toEntity(CreateOrUpdateAd dto);
+
+    @Mapping(target = "pk", ignore = true)
+    @Mapping(target = "author", ignore = true)
+    void updateEntityFromDto(CreateOrUpdateAd dto, @MappingTarget AdsEntity entity);
 }
