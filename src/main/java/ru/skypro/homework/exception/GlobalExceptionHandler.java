@@ -19,4 +19,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Void> handleAccessDenied() {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<Void> handleInvalidPassword() {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+    }
 }

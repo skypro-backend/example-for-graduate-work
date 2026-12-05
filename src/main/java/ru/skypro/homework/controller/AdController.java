@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -40,10 +41,19 @@ public class AdController {
             @ApiResponse(responseCode = "201", description = "Created"),
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
-    @PostMapping
-    public ResponseEntity<Ad> addAd(@Valid @RequestPart("properties") CreateOrUpdateAd properties,
-                                    @RequestPart("image") MultipartFile image,
-                                    Authentication authentication) throws IOException {
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Ad> addAd(
+            @RequestParam("title") String title,
+            @RequestParam("price") Integer price,
+            @RequestParam("description") String description,
+            @RequestParam(value = "image", required = false) MultipartFile image,
+            Authentication authentication) throws IOException {
+
+        CreateOrUpdateAd properties = new CreateOrUpdateAd();
+        properties.setTitle(title);
+        properties.setPrice(price);
+        properties.setDescription(description);
+
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(adService.addAd(authentication.getName(), properties, image));
     }

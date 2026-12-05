@@ -46,6 +46,12 @@ public class AdServiceImpl implements AdService {
         AdEntity adEntity = adMapper.toEntity(createAd);
         adEntity.setAuthor(author);
 
+        if (image != null && !image.isEmpty()) {
+            adEntity.setImage(image.getOriginalFilename()); // Или ваш код сохранения
+        } else {
+            adEntity.setImage("default.jpg"); // Заглушка
+        }
+
         AdEntity saved = adRepository.save(adEntity);
         return adMapper.toDto(saved);
     }
