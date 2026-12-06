@@ -13,4 +13,5 @@ public interface AdService {
     Ad updateAds(Integer id, CreateOrUpdateAd updateAd);
     void removeAd(Integer id);
     void updateImage(Integer id, MultipartFile image) throws IOException;
+    byte[] getAdImage(Integer id) throws IOException;
 }

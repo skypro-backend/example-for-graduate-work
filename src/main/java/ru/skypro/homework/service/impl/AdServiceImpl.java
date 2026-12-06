@@ -14,6 +14,7 @@ import ru.skypro.homework.mapper.AdMapper;
 import ru.skypro.homework.repository.AdRepository;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.AdService;
+import ru.skypro.homework.service.FileService;
 
 import java.io.IOException;
 import java.util.List;
@@ -26,6 +27,7 @@ public class AdServiceImpl implements AdService {
     private final AdRepository adRepository;
     private final UserRepository userRepository;
     private final AdMapper adMapper;
+    private final FileService fileService;
 
     @Override
     public Ads getAllAds() {
@@ -48,9 +50,8 @@ public class AdServiceImpl implements AdService {
         adEntity.setAuthor(author);
 
         if (image != null && !image.isEmpty()) {
-            adEntity.setImage(image.getOriginalFilename());
-        } else {
-            adEntity.setImage("default.jpg");
+            String fileName = fileService.saveImage(image);
+            adEntity.setImage(fileName);
         }
 
         AdEntity saved = adRepository.save(adEntity);
@@ -108,10 +109,17 @@ public class AdServiceImpl implements AdService {
                 .orElseThrow(() -> new NotFoundException("Объявление не найдено"));
         checkAccess(ad.getAuthor().getEmail());
         if (image != null && !image.isEmpty()) {
-
-            ad.setImage("ad_" + ad.getPk() + "_" + image.getOriginalFilename());
+            String fileName = fileService.saveImage(image);
+            ad.setImage(fileName);
             adRepository.save(ad);
         }
+    }
+
+    @Override
+    public byte[] getAdImage(Integer id) throws IOException {
+        AdEntity ad = adRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Объявление не найдено"));
+        return fileService.getImage(ad.getImage());
     }
 
     private void checkAccess(String ownerEmail) {

@@ -5,11 +5,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
+import ru.skypro.homework.entity.UserEntity;
+import ru.skypro.homework.exception.NotFoundException;
 import ru.skypro.homework.service.UserService;
 
 import javax.validation.Valid;
@@ -64,5 +68,10 @@ public class UserController {
     public ResponseEntity<Void> updateUserImage(@RequestParam("image") MultipartFile image, Authentication authentication) throws IOException {
         userService.updateUserImage(authentication.getName(), image);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping(value = "/me/image", produces = {MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_GIF_VALUE, "image/*"})
+    public ResponseEntity<byte[]> getUserImage(Authentication authentication) throws IOException {
+        return ResponseEntity.ok(userService.getUserImage(authentication.getName()));
     }
 }

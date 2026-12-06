@@ -11,4 +11,5 @@ public interface UserService {
     UpdateUser updateUser(String email, UpdateUser updateUser);
     void updatePassword(String email, NewPassword newPassword);
     void updateUserImage(String email, MultipartFile image) throws IOException;
+    byte[] getUserImage(String email) throws IOException;
 }

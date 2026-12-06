@@ -10,6 +10,7 @@ import ru.skypro.homework.exception.InvalidPasswordException;
 import ru.skypro.homework.exception.NotFoundException;
 import ru.skypro.homework.mapper.UserMapper;
 import ru.skypro.homework.repository.UserRepository;
+import ru.skypro.homework.service.FileService;
 import ru.skypro.homework.service.UserService;
 
 import java.io.IOException;
@@ -21,6 +22,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final FileService fileService;
 
     @Override
     public User getUser(String email) {
@@ -60,9 +62,16 @@ public class UserServiceImpl implements UserService {
         UserEntity user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
         if (image != null && !image.isEmpty()) {
-
-            user.setImage("user_" + user.getId() + "_" + image.getOriginalFilename());
+            String fileName = fileService.saveImage(image);
+            user.setImage(fileName);
             userRepository.save(user);
         }
+    }
+
+    @Override
+    public byte[] getUserImage(String email) throws IOException {
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
+        return fileService.getImage(user.getImage());
     }
 }

@@ -11,9 +11,11 @@ import ru.skypro.homework.entity.AdEntity;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AdMapper {
 
+    @Mapping(target = "image", expression = "java(entity.getImage() != null ? \"/ads/\" + entity.getPk() + \"/image\" : null)")
     @Mapping(target = "author", source = "author.id")
     Ad toDto(AdEntity entity);
 
+    @Mapping(target = "image", expression = "java(entity.getImage() != null ? \"/ads/\" + entity.getPk() + \"/image\" : null)")
     @Mapping(target = "pk", source = "pk")
     @Mapping(target = "authorFirstName", source = "author.firstName")
     @Mapping(target = "authorLastName", source = "author.lastName")

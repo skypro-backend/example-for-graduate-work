@@ -13,6 +13,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
+import ru.skypro.homework.entity.AdEntity;
+import ru.skypro.homework.exception.NotFoundException;
 import ru.skypro.homework.service.AdService;
 
 import javax.validation.Valid;
@@ -120,5 +122,10 @@ public class AdController {
                                             Authentication authentication) throws IOException {
         adService.updateImage(id, image);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping(value = "/{id}/image", produces = {MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_GIF_VALUE, "image/*"})
+    public ResponseEntity<byte[]> getAdImage(@PathVariable("id") Integer id) throws IOException {
+        return ResponseEntity.ok(adService.getAdImage(id));
     }
 }
