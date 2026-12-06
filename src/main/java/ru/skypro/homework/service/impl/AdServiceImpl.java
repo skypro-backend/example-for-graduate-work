@@ -9,17 +9,23 @@ import ru.skypro.homework.dto.ExtendedAd;
 import ru.skypro.homework.service.AdService;
 
 import java.util.Collections;
-import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AdServiceImpl implements AdService {
 
-    @Override
-    public Ads getAllAds() {
+    private static final Ads EMPTY_ADS = createEmptyAds();
+
+    private static Ads createEmptyAds() {
         Ads ads = new Ads();
         ads.setCount(0);
         ads.setResults(Collections.emptyList());
         return ads;
+    }
+
+    @Override
+    public Ads getAllAds() {
+        return EMPTY_ADS;
     }
 
     @Override
@@ -35,16 +41,13 @@ public class AdServiceImpl implements AdService {
 
     @Override
     public Ads getAdsMe(String username) {
-        Ads ads = new Ads();
-        ads.setCount(0);
-        ads.setResults(Collections.emptyList());
-        return ads;
+        return EMPTY_ADS;
     }
 
     @Override
-    public ExtendedAd getAdById(Integer id) {
+    public Optional<ExtendedAd> getAdById(Integer id) {
         ExtendedAd ad = new ExtendedAd();
-        ad.setPk(0);
+        ad.setPk(id);
         ad.setTitle("");
         ad.setPrice(0);
         ad.setDescription("");
@@ -53,18 +56,18 @@ public class AdServiceImpl implements AdService {
         ad.setAuthorLastName("");
         ad.setEmail("");
         ad.setPhone("");
-        return ad;
+        return Optional.of(ad);
     }
 
     @Override
-    public Ad updateAd(Integer id, CreateOrUpdateAd properties, String username) {
+    public Optional<Ad> updateAd(Integer id, CreateOrUpdateAd properties, String username) {
         Ad ad = new Ad();
         ad.setPk(id);
         ad.setAuthor(0);
         ad.setTitle("");
         ad.setPrice(0);
         ad.setImage("");
-        return ad;
+        return Optional.of(ad);
     }
 
     @Override

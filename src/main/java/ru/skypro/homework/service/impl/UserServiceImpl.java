@@ -6,21 +6,17 @@ import ru.skypro.homework.dto.UpdateUser;
 import ru.skypro.homework.dto.User;
 import ru.skypro.homework.service.UserService;
 
-import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserServiceImpl implements UserService {
 
-    @Override
-    public void setPassword(String username, String currentPassword, String newPassword) {
-        // TODO: implement
-    }
+    private static final User EMPTY_USER = createEmptyUser();
 
-    @Override
-    public User getUser(String username) {
+    private static User createEmptyUser() {
         User user = new User();
         user.setId(0);
-        user.setEmail(username);
+        user.setEmail("");
         user.setFirstName("");
         user.setLastName("");
         user.setPhone("");
@@ -29,8 +25,18 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UpdateUser updateUser(String username, UpdateUser updateUser) {
-        return updateUser;
+    public void setPassword(String username, String currentPassword, String newPassword) {
+        // TODO: implement
+    }
+
+    @Override
+    public Optional<User> getUser(String username) {
+        return Optional.of(EMPTY_USER);
+    }
+
+    @Override
+    public Optional<UpdateUser> updateUser(String username, UpdateUser updateUser) {
+        return Optional.ofNullable(updateUser);
     }
 
     @Override

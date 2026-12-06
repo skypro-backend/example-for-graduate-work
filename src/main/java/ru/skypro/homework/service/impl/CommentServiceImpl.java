@@ -7,17 +7,23 @@ import ru.skypro.homework.dto.CreateOrUpdateComment;
 import ru.skypro.homework.service.CommentService;
 
 import java.util.Collections;
-import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CommentServiceImpl implements CommentService {
 
-    @Override
-    public Comments getComments(Integer adId) {
+    private static final Comments EMPTY_COMMENTS = createEmptyComments();
+
+    private static Comments createEmptyComments() {
         Comments comments = new Comments();
         comments.setCount(0);
         comments.setResults(Collections.emptyList());
         return comments;
+    }
+
+    @Override
+    public Comments getComments(Integer adId) {
+        return EMPTY_COMMENTS;
     }
 
     @Override
@@ -33,7 +39,7 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public Comment updateComment(Integer adId, Integer commentId, CreateOrUpdateComment comment, String username) {
+    public Optional<Comment> updateComment(Integer adId, Integer commentId, CreateOrUpdateComment comment, String username) {
         Comment c = new Comment();
         c.setPk(commentId);
         c.setAuthor(0);
@@ -41,7 +47,7 @@ public class CommentServiceImpl implements CommentService {
         c.setAuthorFirstName("");
         c.setAuthorImage("");
         c.setCreatedAt(0L);
-        return c;
+        return Optional.of(c);
     }
 
     @Override

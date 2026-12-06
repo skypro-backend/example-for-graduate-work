@@ -6,6 +6,8 @@ import ru.skypro.homework.dto.Ads;
 import ru.skypro.homework.dto.CreateOrUpdateAd;
 import ru.skypro.homework.dto.ExtendedAd;
 
+import java.util.Optional;
+
 public interface AdService {
 
     Ads getAllAds();
@@ -14,9 +16,9 @@ public interface AdService {
 
     Ads getAdsMe(String username);
 
-    ExtendedAd getAdById(Integer id);
+    Optional<ExtendedAd> getAdById(Integer id);
 
-    Ad updateAd(Integer id, CreateOrUpdateAd properties, String username);
+    Optional<Ad> updateAd(Integer id, CreateOrUpdateAd properties, String username);
 
     void removeAd(Integer id, String username);
 
