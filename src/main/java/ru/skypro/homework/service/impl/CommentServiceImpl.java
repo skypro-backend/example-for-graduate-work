@@ -9,6 +9,7 @@ import ru.skypro.homework.dto.*;
 import ru.skypro.homework.entity.AdEntity;
 import ru.skypro.homework.entity.CommentEntity;
 import ru.skypro.homework.entity.UserEntity;
+import ru.skypro.homework.exception.NotFoundException;
 import ru.skypro.homework.mapper.CommentMapper;
 import ru.skypro.homework.repository.AdRepository;
 import ru.skypro.homework.repository.CommentRepository;
@@ -43,9 +44,9 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public Comment addComment(Integer adId, String email, CreateOrUpdateComment createComment) {
         AdEntity ad = adRepository.findById(adId)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+                .orElseThrow(() -> new NotFoundException("Объявление не найдено"));
         UserEntity author = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
 
         CommentEntity commentEntity = commentMapper.toEntity(createComment);
         commentEntity.setAd(ad);
@@ -59,7 +60,7 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public void deleteComment(Integer adId, Integer commentId) {
         CommentEntity comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new RuntimeException("Комментарий не найден"));
+                .orElseThrow(() -> new NotFoundException("Комментарий не найден"));
 
         checkAccess(comment.getAuthor().getEmail());
 
@@ -69,7 +70,7 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public Comment updateComment(Integer adId, Integer commentId, CreateOrUpdateComment updateComment) {
         CommentEntity comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new RuntimeException("Комментарий не найден"));
+                .orElseThrow(() -> new NotFoundException("Комментарий не найден"));
 
         checkAccess(comment.getAuthor().getEmail());
 

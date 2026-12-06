@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
 import ru.skypro.homework.entity.AdEntity;
 import ru.skypro.homework.entity.UserEntity;
+import ru.skypro.homework.exception.NotFoundException;
 import ru.skypro.homework.mapper.AdMapper;
 import ru.skypro.homework.repository.AdRepository;
 import ru.skypro.homework.repository.UserRepository;
@@ -41,15 +42,15 @@ public class AdServiceImpl implements AdService {
     @Override
     public Ad addAd(String email, CreateOrUpdateAd createAd, MultipartFile image) throws IOException {
         UserEntity author = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Автор не найден"));
+                .orElseThrow(() -> new NotFoundException("Автор не найден"));
 
         AdEntity adEntity = adMapper.toEntity(createAd);
         adEntity.setAuthor(author);
 
         if (image != null && !image.isEmpty()) {
-            adEntity.setImage(image.getOriginalFilename()); // Или ваш код сохранения
+            adEntity.setImage(image.getOriginalFilename());
         } else {
-            adEntity.setImage("default.jpg"); // Заглушка
+            adEntity.setImage("default.jpg");
         }
 
         AdEntity saved = adRepository.save(adEntity);
@@ -74,14 +75,14 @@ public class AdServiceImpl implements AdService {
     @Override
     public ExtendedAd getAds(Integer id) {
         AdEntity ad = adRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+                .orElseThrow(() -> new NotFoundException("Объявление не найдено"));
         return adMapper.toExtendedDto(ad);
     }
 
     @Override
     public Ad updateAds(Integer id, CreateOrUpdateAd updateAd) {
         AdEntity ad = adRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+                .orElseThrow(() -> new NotFoundException("Объявление не найдено"));
 
         checkAccess(ad.getAuthor().getEmail());
 
@@ -94,7 +95,7 @@ public class AdServiceImpl implements AdService {
     @Override
     public void removeAd(Integer id) {
         AdEntity ad = adRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+                .orElseThrow(() -> new NotFoundException("Объявление не найдено"));
 
         checkAccess(ad.getAuthor().getEmail());
 
@@ -104,9 +105,13 @@ public class AdServiceImpl implements AdService {
     @Override
     public void updateImage(Integer id, MultipartFile image) throws IOException {
         AdEntity ad = adRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
-
+                .orElseThrow(() -> new NotFoundException("Объявление не найдено"));
         checkAccess(ad.getAuthor().getEmail());
+        if (image != null && !image.isEmpty()) {
+
+            ad.setImage("ad_" + ad.getPk() + "_" + image.getOriginalFilename());
+            adRepository.save(ad);
+        }
     }
 
     private void checkAccess(String ownerEmail) {

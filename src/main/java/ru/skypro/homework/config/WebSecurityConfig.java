@@ -41,9 +41,9 @@ public class WebSecurityConfig {
                 .csrf().disable()
                 .authorizeHttpRequests(auth -> auth
                         .antMatchers(AUTH_WHITELIST).permitAll()
-                        .antMatchers(HttpMethod.GET, "/ads", "/ads/{id}").permitAll()
                         .antMatchers(HttpMethod.GET, "/ads/me").authenticated()
                         .antMatchers(HttpMethod.GET, "/users/me").authenticated()
+                        .antMatchers(HttpMethod.GET, "/ads", "/ads/{id}").permitAll()
                         .antMatchers(HttpMethod.POST, "/ads/**").hasAnyRole("USER", "ADMIN")
                         .antMatchers(HttpMethod.PATCH, "/ads/**").hasAnyRole("USER", "ADMIN")
                         .antMatchers(HttpMethod.DELETE, "/ads/**").hasAnyRole("USER", "ADMIN")

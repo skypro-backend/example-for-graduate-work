@@ -35,7 +35,12 @@ public class AuthServiceImpl implements AuthService {
         userEntity.setFirstName(register.getFirstName());
         userEntity.setLastName(register.getLastName());
         userEntity.setPhone(register.getPhone());
-        userEntity.setRole(register.getRole());
+
+        if (register.getRole() == null) {
+            userEntity.setRole(Role.USER);
+        } else {
+            userEntity.setRole(register.getRole());
+        }
 
         userRepository.save(userEntity);
         return true;

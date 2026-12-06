@@ -115,10 +115,10 @@ public class AdController {
     })
     @PreAuthorize("@securityService.isAdOwner(#id)")
     @PatchMapping("/{id}/image")
-    public ResponseEntity<byte[]> updateImage(@PathVariable("id") Integer id,
-                                              @RequestParam("image") MultipartFile image,
-                                              Authentication authentication) throws IOException {
+    public ResponseEntity<Void> updateImage(@PathVariable("id") Integer id,
+                                            @RequestParam("image") MultipartFile image,
+                                            Authentication authentication) throws IOException {
         adService.updateImage(id, image);
-        return ResponseEntity.ok(new byte[0]);
+        return ResponseEntity.ok().build();
     }
 }

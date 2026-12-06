@@ -7,6 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
 import ru.skypro.homework.entity.UserEntity;
 import ru.skypro.homework.exception.InvalidPasswordException;
+import ru.skypro.homework.exception.NotFoundException;
 import ru.skypro.homework.mapper.UserMapper;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.UserService;
@@ -24,14 +25,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getUser(String email) {
         UserEntity user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
         return userMapper.toDto(user);
     }
 
     @Override
     public UpdateUser updateUser(String email, UpdateUser updateUser) {
         UserEntity user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
 
         user.setFirstName(updateUser.getFirstName());
         user.setLastName(updateUser.getLastName());
@@ -44,7 +45,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updatePassword(String email, NewPassword newPassword) {
         UserEntity user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
 
         if (!passwordEncoder.matches(newPassword.getCurrentPassword(), user.getPassword())) {
             throw new InvalidPasswordException("Неверный текущий пароль");
@@ -56,5 +57,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void updateUserImage(String email, MultipartFile image) throws IOException {
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
+        if (image != null && !image.isEmpty()) {
+
+            user.setImage("user_" + user.getId() + "_" + image.getOriginalFilename());
+            userRepository.save(user);
+        }
     }
 }
