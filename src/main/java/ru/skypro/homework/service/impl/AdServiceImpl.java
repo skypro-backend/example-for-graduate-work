@@ -16,6 +16,7 @@ import ru.skypro.homework.model.UserModel;
 import ru.skypro.homework.repository.AdRepository;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.AdService;
+import ru.skypro.homework.service.ImageService;
 import ru.skypro.homework.util.ImageUtils;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -30,6 +31,7 @@ public class AdServiceImpl implements AdService {
     private final AdRepository adRepository;
     private final UserRepository userRepository;
     private final AdMapper adMapper;
+    private final ImageService imageService;
 
     @Override
     @Transactional(readOnly = true)
@@ -44,7 +46,8 @@ public class AdServiceImpl implements AdService {
         UserModel author = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException(ErrorMessages.USER_NOT_FOUND));
         AdModel adEntity = adMapper.toAdEntity(properties, author);
-        adEntity.setImage(ImageUtils.encodeImage(image));
+        String filename = imageService.saveImage(image);
+        adEntity.setImage(filename);
         adRepository.save(adEntity);
         return adMapper.toAdDTO(adEntity);
     }
@@ -96,7 +99,11 @@ public class AdServiceImpl implements AdService {
         if (!isAdAuthorOrAdmin(ad, username)) {
             throw new AccessDeniedException(ErrorMessages.ACCESS_DENIED);
         }
-        ad.setImage(ImageUtils.encodeImage(image));
+        if (ad.getImage() != null) {
+            imageService.deleteImage(ad.getImage());
+        }
+        String filename = imageService.saveImage(image);
+        ad.setImage(filename);
         adRepository.save(ad);
     }
 

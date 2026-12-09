@@ -14,5 +14,4 @@ public final class ErrorMessages {
     public static final String FAILED_TO_SAVE_IMAGE = "Failed to save image";
     public static final String FAILED_TO_READ_IMAGE = "Failed to read image";
     public static final String USER_NOT_FOUND_WITH_USERNAME = "User not found: ";
-    public static final String BASE64_IMAGE_PREFIX = "data:image/jpeg;base64,";
 }

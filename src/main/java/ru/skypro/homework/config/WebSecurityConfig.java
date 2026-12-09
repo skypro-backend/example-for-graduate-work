@@ -33,6 +33,7 @@ public class WebSecurityConfig {
                                 authorization
                                         .mvcMatchers(HttpMethod.GET, "/ads").permitAll()
                                         .mvcMatchers(HttpMethod.GET, "/ads/{id}/comments").permitAll()
+                                        .mvcMatchers("/api/images/**").permitAll()
                                         .mvcMatchers(AUTH_WHITELIST).permitAll()
                                         .mvcMatchers("/ads/**", "/comments/**").hasAnyRole("USER", "ADMIN")
                                         .mvcMatchers("/users/**").authenticated())

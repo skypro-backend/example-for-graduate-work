@@ -11,8 +11,8 @@ import ru.skypro.homework.dto.User;
 import ru.skypro.homework.mapper.UserMapper;
 import ru.skypro.homework.model.UserModel;
 import ru.skypro.homework.repository.UserRepository;
+import ru.skypro.homework.service.ImageService;
 import ru.skypro.homework.service.UserService;
-import ru.skypro.homework.util.ImageUtils;
 
 import java.util.Optional;
 
@@ -23,6 +23,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final ImageService imageService;
 
     @Override
     @Transactional
@@ -59,7 +60,11 @@ public class UserServiceImpl implements UserService {
     public void updateUserImage(String username, MultipartFile image) {
         UserModel user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException(ErrorMessages.USER_NOT_FOUND));
-        user.setImage(ImageUtils.encodeImage(image));
+        if (user.getImage() != null) {
+            imageService.deleteImage(user.getImage());
+        }
+        String filename = imageService.saveImage(image);
+        user.setImage(filename);
         userRepository.save(user);
     }
 }
