@@ -22,6 +22,10 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Реализация сервиса для работы с комментариями.
+ * Включает проверку прав на удаление/редактирование.
+ */
 public class CommentServiceImpl implements CommentService {
 
     private final CommentRepository commentRepository;

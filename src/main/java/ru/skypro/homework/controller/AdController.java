@@ -13,8 +13,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
-import ru.skypro.homework.entity.AdEntity;
-import ru.skypro.homework.exception.NotFoundException;
 import ru.skypro.homework.service.AdService;
 
 import javax.validation.Valid;
@@ -24,6 +22,11 @@ import java.io.IOException;
 @RequestMapping("/ads")
 @Tag(name = "Объявления", description = "Контроллер для работы с объявлениями")
 @RequiredArgsConstructor
+/**
+ * Контроллер для управления объявлениями.
+ * Предоставляет REST API для создания, чтения, обновления и удаления объявлений,
+ * а также для работы с картинками объявлений.
+ */
 public class AdController {
 
     private final AdService adService;

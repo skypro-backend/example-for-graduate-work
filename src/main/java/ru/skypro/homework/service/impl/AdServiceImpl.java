@@ -22,6 +22,11 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Реализация сервиса для работы с объявлениями.
+ * Использует репозиторий для доступа к БД, маппер для преобразования данных
+ * и файловый сервис для работы с картинками.
+ */
 public class AdServiceImpl implements AdService {
 
     private final AdRepository adRepository;
@@ -52,6 +57,8 @@ public class AdServiceImpl implements AdService {
         if (image != null && !image.isEmpty()) {
             String fileName = fileService.saveImage(image);
             adEntity.setImage(fileName);
+        } else {
+            adEntity.setImage("default.jpg");
         }
 
         AdEntity saved = adRepository.save(adEntity);

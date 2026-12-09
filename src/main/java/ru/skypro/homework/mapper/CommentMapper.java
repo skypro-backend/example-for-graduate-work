@@ -8,6 +8,10 @@ import ru.skypro.homework.dto.CreateOrUpdateComment;
 import ru.skypro.homework.entity.CommentEntity;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+/**
+ * Маппер для преобразования между сущностями {@link AdEntity} и DTO {@link Ad} / {@link ExtendedAd}.
+ * Использует библиотеку MapStruct.
+ */
 public interface CommentMapper {
 
     @Mapping(target = "author", source = "author.id")

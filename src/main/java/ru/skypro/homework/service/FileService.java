@@ -11,20 +11,27 @@ import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Service
+/**
+ * Сервис для работы с файлами на диске.
+ * Отвечает за сохранение загруженных картинок и чтение их для отдачи клиенту.
+ */
 public class FileService {
 
     @Value("${app.images.path}")
     private String uploadDir;
 
     public String saveImage(MultipartFile image) throws IOException {
+
         if (image == null || image.isEmpty()) {
             return null;
         }
 
         String fileName = UUID.randomUUID() + "_" + image.getOriginalFilename();
         Path filePath = Paths.get(uploadDir, fileName);
+
         Files.createDirectories(filePath.getParent());
         Files.copy(image.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
         return fileName;
     }
 

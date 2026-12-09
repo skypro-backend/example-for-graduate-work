@@ -11,6 +11,10 @@ import ru.skypro.homework.service.AuthService;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Реализация сервиса аутентификации.
+ * Обрабатывает регистрацию новых пользователей и проверку паролей.
+ */
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;

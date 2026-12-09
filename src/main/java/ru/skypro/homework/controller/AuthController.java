@@ -20,6 +20,10 @@ import javax.validation.Valid;
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Авторизация и регистрация")
+/**
+ * Контроллер аутентификации и регистрации.
+ * Обрабатывает запросы на вход в систему и создание новых пользователей.
+ */
 public class AuthController {
 
     private final AuthService authService;

@@ -18,6 +18,10 @@ import javax.validation.Valid;
 @RequestMapping("/ads")
 @Tag(name = "Комментарии", description = "Контроллер для работы с комментариями")
 @RequiredArgsConstructor
+/**
+ * Контроллер для управления комментариями.
+ * Предоставляет REST API для создания, чтения, обновления и удаления комментариев к объявлениям.
+ */
 public class CommentController {
 
     private final CommentService commentService;

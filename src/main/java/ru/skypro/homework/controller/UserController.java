@@ -5,15 +5,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
-import ru.skypro.homework.entity.UserEntity;
-import ru.skypro.homework.exception.NotFoundException;
 import ru.skypro.homework.service.UserService;
 
 import javax.validation.Valid;
@@ -23,6 +20,11 @@ import java.io.IOException;
 @RequestMapping("/users")
 @Tag(name = "Пользователи", description = "Контроллер для работы с пользователями")
 @RequiredArgsConstructor
+/**
+ * Контроллер для управления пользователями.
+ * Предоставляет REST API для получения и обновления профиля пользователя,
+ * смены пароля и работы с аватаром.
+ */
 public class UserController {
 
     private final UserService userService;

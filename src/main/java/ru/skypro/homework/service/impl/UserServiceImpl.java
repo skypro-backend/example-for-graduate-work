@@ -17,6 +17,10 @@ import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Реализация сервиса для работы с пользователями.
+ * Отвечает за шифрование паролей и обновление профиля.
+ */
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;

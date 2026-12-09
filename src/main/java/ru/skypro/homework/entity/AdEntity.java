@@ -7,6 +7,10 @@ import java.util.List;
 @Entity
 @Table(name = "ads")
 @Data
+/**
+ * Сущность, представляющая таблицу [название таблицы] в базе данных.
+ * [Одна строка: что она хранит, например: "Хранит информацию о зарегистрированных пользователях"].
+ */
 public class AdEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

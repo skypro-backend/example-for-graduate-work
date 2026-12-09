@@ -7,6 +7,10 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "comments")
 @Data
+/**
+ * Сущность, представляющая таблицу [название таблицы] в базе данных.
+ * [Одна строка: что она хранит, например: "Хранит информацию о зарегистрированных пользователях"].
+ */
 public class CommentEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

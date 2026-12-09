@@ -6,6 +6,10 @@ import ru.skypro.homework.entity.Role;
 
 @Data
 @Schema(description = "Информация о пользователе")
+/**
+ * DTO (Data Transfer Object) для передачи данных о [суть объекта, например: "пользователе"].
+ * Используется в REST API.
+ */
 public class User {
     @Schema(description = "id пользователя")
     private Integer id;

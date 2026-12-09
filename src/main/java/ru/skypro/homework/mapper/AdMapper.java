@@ -9,6 +9,10 @@ import ru.skypro.homework.dto.ExtendedAd;
 import ru.skypro.homework.entity.AdEntity;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+/**
+ * Маппер для преобразования между сущностями {@link AdEntity} и DTO {@link Ad} / {@link ExtendedAd}.
+ * Использует библиотеку MapStruct.
+ */
 public interface AdMapper {
 
     @Mapping(target = "image", expression = "java(entity.getImage() != null ? \"/ads/\" + entity.getPk() + \"/image\" : null)")

@@ -5,6 +5,10 @@ import lombok.Data;
 
 @Data
 @Schema(description = "Расширенная информация об объявлении")
+/**
+ * DTO (Data Transfer Object) для передачи данных о [суть объекта, например: "пользователе"].
+ * Используется в REST API.
+ */
 public class ExtendedAd {
 
     @Schema(description = "id объявления")

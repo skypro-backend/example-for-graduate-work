@@ -6,6 +6,10 @@ import javax.validation.constraints.Size;
 
 @Data
 @Schema(description = "Данные для авторизации")
+/**
+ * DTO (Data Transfer Object) для передачи данных о [суть объекта, например: "пользователе"].
+ * Используется в REST API.
+ */
 public class Login {
     @Schema(description = "логин", minLength = 4, maxLength = 32)
     @Size(min = 4, max = 32)

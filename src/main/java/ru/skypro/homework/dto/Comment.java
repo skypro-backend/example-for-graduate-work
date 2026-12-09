@@ -5,6 +5,10 @@ import lombok.Data;
 
 @Data
 @Schema(description = "Информация о комментарии")
+/**
+ * DTO (Data Transfer Object) для передачи данных о [суть объекта, например: "пользователе"].
+ * Используется в REST API.
+ */
 public class Comment {
 
     @Schema(description = "id автора комментария")

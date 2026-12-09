@@ -9,6 +9,11 @@ import ru.skypro.homework.repository.CommentRepository;
 
 @Service("securityService")
 @RequiredArgsConstructor
+/**
+ * Вспомогательный сервис для проверки прав доступа.
+ * Используется в аннотациях @PreAuthorize для проверки того,
+ * является ли текущий пользователь владельцем ресурса.
+ */
 public class SecurityService {
 
     private final AdRepository adRepository;
