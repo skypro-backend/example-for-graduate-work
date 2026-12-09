@@ -11,17 +11,28 @@ import ru.skypro.homework.entity.UserEntity;
 @Mapper(componentModel = "spring")
 public interface UserMapper {
 
+
     User toDto(UserEntity entity);
 
-    @Mapping(target = "id", ignore = true) // ID генерируется базой
-    @Mapping(target = "ads", ignore = true) // Связи игнорируем при создании
+
+    @Mapping(target = "firstName", source = "firstName")
+    @Mapping(target = "lastName", source = "lastName")
+    @Mapping(target = "phone", source = "phone")
+    UpdateUser toUpdateUserDto(UserEntity entity);
+
+
+    @Mapping(target = "email", source = "username")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "ads", ignore = true)
     @Mapping(target = "comments", ignore = true)
-    @Mapping(target = "role", ignore = true) // Роль устанавливается отдельно
+    @Mapping(target = "role", ignore = true)
     @Mapping(target = "image", ignore = true)
+    @Mapping(target = "password", ignore = true)
     UserEntity toEntity(Register register);
 
+
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "email", ignore = true) // Email обычно не меняется
+    @Mapping(target = "email", ignore = true)
     @Mapping(target = "password", ignore = true)
     @Mapping(target = "role", ignore = true)
     @Mapping(target = "image", ignore = true)
