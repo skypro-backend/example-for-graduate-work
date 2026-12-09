@@ -9,6 +9,7 @@ import ru.skypro.homework.dto.Ad;
 import ru.skypro.homework.dto.Ads;
 import ru.skypro.homework.dto.CreateOrUpdateAd;
 import ru.skypro.homework.dto.ExtendedAd;
+import ru.skypro.homework.dto.Role;
 import ru.skypro.homework.mapper.AdMapper;
 import ru.skypro.homework.model.AdModel;
 import ru.skypro.homework.model.UserModel;
@@ -16,6 +17,8 @@ import ru.skypro.homework.repository.AdRepository;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.AdService;
 import ru.skypro.homework.util.ImageUtils;
+
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.Optional;
@@ -66,7 +69,7 @@ public class AdServiceImpl implements AdService {
     @Transactional
     public Optional<Ad> updateAd(Integer id, CreateOrUpdateAd properties, String username) {
         return adRepository.findById(id)
-                .filter(ad -> ad.getAuthor() != null && ad.getAuthor().getUsername().equals(username))
+                .filter(ad -> isAdAuthorOrAdmin(ad, username))
                 .map(ad -> {
                     adMapper.updateAdFromDTO(ad, properties);
                     adRepository.save(ad);
@@ -79,8 +82,8 @@ public class AdServiceImpl implements AdService {
     public void removeAd(Integer id, String username) {
         AdModel ad = adRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(ErrorMessages.AD_NOT_FOUND));
-        if (ad.getAuthor() == null || !ad.getAuthor().getUsername().equals(username)) {
-            throw new RuntimeException(ErrorMessages.ACCESS_DENIED);
+        if (!isAdAuthorOrAdmin(ad, username)) {
+            throw new AccessDeniedException(ErrorMessages.ACCESS_DENIED);
         }
         adRepository.delete(ad);
     }
@@ -90,8 +93,8 @@ public class AdServiceImpl implements AdService {
     public void updateImage(Integer id, MultipartFile image, String username) {
         AdModel ad = adRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(ErrorMessages.AD_NOT_FOUND));
-        if (ad.getAuthor() == null || !ad.getAuthor().getUsername().equals(username)) {
-            throw new RuntimeException(ErrorMessages.ACCESS_DENIED);
+        if (!isAdAuthorOrAdmin(ad, username)) {
+            throw new AccessDeniedException(ErrorMessages.ACCESS_DENIED);
         }
         ad.setImage(ImageUtils.encodeImage(image));
         adRepository.save(ad);
@@ -104,5 +107,14 @@ public class AdServiceImpl implements AdService {
                 .map(adMapper::toAdDTO)
                 .collect(java.util.stream.Collectors.toList()));
         return result;
+    }
+
+    private boolean isAdAuthorOrAdmin(AdModel ad, String username) {
+        if (ad.getAuthor() == null || !ad.getAuthor().getUsername().equals(username)) {
+            return userRepository.findByUsername(username)
+                    .map(user -> user.getRole() == Role.ADMIN)
+                    .orElse(false);
+        }
+        return true;
     }
 }

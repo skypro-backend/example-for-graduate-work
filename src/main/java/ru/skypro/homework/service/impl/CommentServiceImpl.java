@@ -1,12 +1,14 @@
 package ru.skypro.homework.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.skypro.homework.constant.ErrorMessages;
 import ru.skypro.homework.dto.Comment;
 import ru.skypro.homework.dto.Comments;
 import ru.skypro.homework.dto.CreateOrUpdateComment;
+import ru.skypro.homework.dto.Role;
 import ru.skypro.homework.mapper.CommentMapper;
 import ru.skypro.homework.model.AdModel;
 import ru.skypro.homework.model.CommentModel;
@@ -53,7 +55,7 @@ public class CommentServiceImpl implements CommentService {
     public Optional<Comment> updateComment(Integer adId, Integer commentId, CreateOrUpdateComment createOrUpdateComment, String username) {
         return commentRepository.findById(commentId)
                 .filter(comment -> comment.getAd().getId().equals(adId))
-                .filter(comment -> comment.getAuthor() != null && comment.getAuthor().getUsername().equals(username))
+                .filter(comment -> isCommentAuthorOrAdmin(comment, username))
                 .map(comment -> {
                     commentMapper.updateCommentFromDTO(comment, createOrUpdateComment);
                     commentRepository.save(comment);
@@ -69,8 +71,8 @@ public class CommentServiceImpl implements CommentService {
         if (comment.getAd() == null || !comment.getAd().getId().equals(adId)) {
             throw new RuntimeException(ErrorMessages.COMMENT_NOT_BELONG_TO_AD);
         }
-        if (comment.getAuthor() == null || !comment.getAuthor().getUsername().equals(username)) {
-            throw new RuntimeException(ErrorMessages.ACCESS_DENIED);
+        if (!isCommentAuthorOrAdmin(comment, username)) {
+            throw new AccessDeniedException(ErrorMessages.ACCESS_DENIED);
         }
         commentRepository.delete(comment);
     }
@@ -82,5 +84,14 @@ public class CommentServiceImpl implements CommentService {
                 .map(commentMapper::toCommentDTO)
                 .collect(java.util.stream.Collectors.toList()));
         return result;
+    }
+
+    private boolean isCommentAuthorOrAdmin(CommentModel comment, String username) {
+        if (comment.getAuthor() == null || !comment.getAuthor().getUsername().equals(username)) {
+            return userRepository.findByUsername(username)
+                    .map(user -> user.getRole() == Role.ADMIN)
+                    .orElse(false);
+        }
+        return true;
     }
 }

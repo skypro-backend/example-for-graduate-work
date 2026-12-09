@@ -2,6 +2,7 @@ package ru.skypro.homework.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,10 +31,11 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(
                         authorization ->
                                 authorization
-                                        .mvcMatchers(AUTH_WHITELIST)
-                                        .permitAll()
-                                        .mvcMatchers("/ads/**", "/users/**")
-                                        .authenticated())
+                                        .mvcMatchers(HttpMethod.GET, "/ads").permitAll()
+                                        .mvcMatchers(HttpMethod.GET, "/ads/{id}/comments").permitAll()
+                                        .mvcMatchers(AUTH_WHITELIST).permitAll()
+                                        .mvcMatchers("/ads/**", "/comments/**").hasAnyRole("USER", "ADMIN")
+                                        .mvcMatchers("/users/**").authenticated())
                 .cors()
                 .and()
                 .httpBasic(withDefaults());
