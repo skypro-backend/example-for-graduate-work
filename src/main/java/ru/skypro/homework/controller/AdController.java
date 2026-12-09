@@ -48,16 +48,9 @@ public class AdController {
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Ad> addAd(
-            @RequestParam("title") String title,
-            @RequestParam("price") Integer price,
-            @RequestParam("description") String description,
-            @RequestParam(value = "image", required = false) MultipartFile image,
+            @RequestPart("properties") CreateOrUpdateAd properties,
+            @RequestPart(value = "image", required = false) MultipartFile image,
             Authentication authentication) throws IOException {
-
-        CreateOrUpdateAd properties = new CreateOrUpdateAd();
-        properties.setTitle(title);
-        properties.setPrice(price);
-        properties.setDescription(description);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(adService.addAd(authentication.getName(), properties, image));
