@@ -1,6 +1,7 @@
 package ru.skypro.homework.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.skypro.homework.dto.Comment;
@@ -60,7 +61,6 @@ public class CommentServiceImpl implements CommentService {
         CommentEntity entity = commentRepository.findById(commentId)
                 .orElseThrow(() -> new RuntimeException("Комментарий не найден"));
 
-
         if (!entity.getAds().getPk().equals(adsId)) {
             throw new RuntimeException("Комментарий не принадлежит этому объявлению");
         }
@@ -68,7 +68,7 @@ public class CommentServiceImpl implements CommentService {
         UserEntity currentUser = securityUtils.getCurrentUser();
         if (!entity.getAuthor().getId().equals(currentUser.getId())
                 && currentUser.getRole() != Role.ADMIN) {
-            throw new RuntimeException("У вас нет прав на удаление этого комментария");
+            throw new AccessDeniedException("У вас нет прав на удаление этого комментария");
         }
 
         commentRepository.delete(entity);
@@ -87,7 +87,7 @@ public class CommentServiceImpl implements CommentService {
         UserEntity currentUser = securityUtils.getCurrentUser();
         if (!entity.getAuthor().getId().equals(currentUser.getId())
                 && currentUser.getRole() != Role.ADMIN) {
-            throw new RuntimeException("У вас нет прав на редактирование этого комментария");
+            throw new AccessDeniedException("У вас нет прав на редактирование этого комментария");
         }
 
         commentMapper.updateEntityFromDto(updateComment, entity);

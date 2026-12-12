@@ -28,11 +28,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public UpdateUser updateUser(UpdateUser updateUser) {
         UserEntity currentUser = securityUtils.getCurrentUser();
-
         userMapper.updateEntityFromDto(updateUser, currentUser);
-
         UserEntity saved = userRepository.save(currentUser);
-
         return userMapper.toUpdateUserDto(saved);
     }
 
@@ -41,7 +38,7 @@ public class UserServiceImpl implements UserService {
         UserEntity currentUser = securityUtils.getCurrentUser();
 
         if (!passwordEncoder.matches(currentPassword, currentUser.getPassword())) {
-            throw new RuntimeException("Неверный текущий пароль");
+            throw new IllegalArgumentException("Неверный текущий пароль");
         }
 
         currentUser.setPassword(passwordEncoder.encode(newPassword));

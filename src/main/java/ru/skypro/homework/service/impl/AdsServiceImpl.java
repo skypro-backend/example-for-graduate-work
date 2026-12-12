@@ -1,6 +1,7 @@
 package ru.skypro.homework.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,9 +39,8 @@ public class AdsServiceImpl implements AdsService {
     @Transactional
     public Ad addAd(CreateOrUpdateAd createAd, MultipartFile image) {
         AdsEntity entity = adsMapper.toEntity(createAd);
-        entity.setAuthor(securityUtils.getCurrentUser()); // Устанавливаем текущего пользователя как автора
-
-        entity.setImage(null);
+        entity.setAuthor(securityUtils.getCurrentUser());
+        entity.setImage(null); // Картинку будем сохранять на Этапе 4
 
         AdsEntity saved = adsRepository.save(entity);
         return adsMapper.toDto(saved);
@@ -59,11 +59,10 @@ public class AdsServiceImpl implements AdsService {
         AdsEntity entity = adsRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
 
-
         UserEntity currentUser = securityUtils.getCurrentUser();
         if (!entity.getAuthor().getId().equals(currentUser.getId())
                 && currentUser.getRole() != Role.ADMIN) {
-            throw new RuntimeException("У вас нет прав на удаление этого объявления");
+            throw new AccessDeniedException("У вас нет прав на удаление этого объявления");
         }
 
         adsRepository.delete(entity);
@@ -78,7 +77,7 @@ public class AdsServiceImpl implements AdsService {
         UserEntity currentUser = securityUtils.getCurrentUser();
         if (!entity.getAuthor().getId().equals(currentUser.getId())
                 && currentUser.getRole() != Role.ADMIN) {
-            throw new RuntimeException("У вас нет прав на редактирование этого объявления");
+            throw new AccessDeniedException("У вас нет прав на редактирование этого объявления");
         }
 
         adsMapper.updateEntityFromDto(updateAd, entity);
@@ -101,7 +100,6 @@ public class AdsServiceImpl implements AdsService {
 
     @Override
     public byte[] updateImage(Integer id, MultipartFile image) {
-        // Логика работы с картинками будет на Этапе 4
-        return new byte[0];
+        return new byte[0]; // Этап 4
     }
 }
