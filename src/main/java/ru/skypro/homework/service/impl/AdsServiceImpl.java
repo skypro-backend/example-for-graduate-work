@@ -1,0 +1,105 @@
+package ru.skypro.homework.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import ru.skypro.homework.dto.*;
+import ru.skypro.homework.entity.AdsEntity;
+import ru.skypro.homework.entity.UserEntity;
+import ru.skypro.homework.mapper.AdsMapper;
+import ru.skypro.homework.repository.AdsRepository;
+import ru.skypro.homework.service.AdsService;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class AdsServiceImpl implements AdsService {
+
+    private final AdsRepository adsRepository;
+    private final AdsMapper adsMapper;
+    private final SecurityUtils securityUtils;
+
+    @Override
+    public Ads getAllAds() {
+        List<Ad> ads = adsRepository.findAll().stream()
+                .map(adsMapper::toDto)
+                .collect(Collectors.toList());
+
+        Ads result = new Ads();
+        result.setCount(ads.size());
+        result.setResults(ads);
+        return result;
+    }
+
+    @Override
+    @Transactional
+    public Ad addAd(CreateOrUpdateAd createAd, MultipartFile image) {
+        AdsEntity entity = adsMapper.toEntity(createAd);
+        entity.setAuthor(securityUtils.getCurrentUser());
+        entity.setImage(null); // Картинку будем сохранять на Этапе 4
+
+        AdsEntity saved = adsRepository.save(entity);
+        return adsMapper.toDto(saved);
+    }
+
+    @Override
+    public ExtendedAd getAds(Integer id) {
+        AdsEntity entity = adsRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+        return adsMapper.toExtendedDto(entity);
+    }
+
+    @Override
+    @Transactional
+    public void removeAd(Integer id) {
+        AdsEntity entity = adsRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+
+        UserEntity currentUser = securityUtils.getCurrentUser();
+        if (!entity.getAuthor().getId().equals(currentUser.getId())
+                && currentUser.getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("У вас нет прав на удаление этого объявления");
+        }
+
+        adsRepository.delete(entity);
+    }
+
+    @Override
+    @Transactional
+    public Ad updateAds(Integer id, CreateOrUpdateAd updateAd) {
+        AdsEntity entity = adsRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+
+        UserEntity currentUser = securityUtils.getCurrentUser();
+        if (!entity.getAuthor().getId().equals(currentUser.getId())
+                && currentUser.getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("У вас нет прав на редактирование этого объявления");
+        }
+
+        adsMapper.updateEntityFromDto(updateAd, entity);
+        AdsEntity saved = adsRepository.save(entity);
+        return adsMapper.toDto(saved);
+    }
+
+    @Override
+    public Ads getAdsMe() {
+        UserEntity currentUser = securityUtils.getCurrentUser();
+        List<Ad> ads = adsRepository.findAllByAuthorId(currentUser.getId()).stream()
+                .map(adsMapper::toDto)
+                .collect(Collectors.toList());
+
+        Ads result = new Ads();
+        result.setCount(ads.size());
+        result.setResults(ads);
+        return result;
+    }
+
+    @Override
+    public byte[] updateImage(Integer id, MultipartFile image) {
+        return new byte[0]; // Этап 4
+    }
+}
