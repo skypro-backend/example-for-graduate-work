@@ -3,7 +3,7 @@
 --changeset ds:1
 CREATE TABLE users
 (
-    id         BIGSERIAL PRIMARY KEY,
+    id         SERIAL PRIMARY KEY,
     email      VARCHAR(255) NOT NULL UNIQUE,
     password   VARCHAR(255) NOT NULL,
     first_name VARCHAR(255) NOT NULL,
@@ -16,8 +16,8 @@ CREATE TABLE users
 --changeset ds:2
 CREATE TABLE ads
 (
-    pk          BIGSERIAL PRIMARY KEY,
-    author_id   BIGINT       NOT NULL,
+    pk          SERIAL PRIMARY KEY,
+    author_id   INTEGER       NOT NULL,
     title       VARCHAR(255) NOT NULL,
     price       INTEGER      NOT NULL,
     description TEXT,
@@ -28,9 +28,9 @@ CREATE TABLE ads
 --changeset ds:3
 CREATE TABLE comments
 (
-    pk         BIGSERIAL PRIMARY KEY,
-    ad_id      BIGINT NOT NULL,
-    author_id  BIGINT NOT NULL,
+    pk         SERIAL PRIMARY KEY,
+    ad_id      INTEGER NOT NULL,
+    author_id  INTEGER NOT NULL,
     text       TEXT   NOT NULL,
     created_at BIGINT NOT NULL,
     CONSTRAINT fk_comments_ad FOREIGN KEY (ad_id) REFERENCES ads (pk) ON DELETE CASCADE,
