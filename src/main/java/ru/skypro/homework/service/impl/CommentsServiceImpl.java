@@ -35,7 +35,7 @@ public class CommentsServiceImpl implements CommentsService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Объявление не найдено");
         }
 
-        List<CommentsEntity> entities = commentsRepository.findAllByAdPkOrderByCreatedAtAsc(id);
+        List<CommentsEntity> entities = commentsRepository.findAllByAdPkOrderByCreatedAtDesc(id);
 
         Comments comments = new Comments();
         comments.setCount(entities.size());
@@ -75,7 +75,7 @@ public class CommentsServiceImpl implements CommentsService {
         permissionService.checkCommentAccess(commentEntity);
 
         commentEntity.setText(dto.getText());
-        commentsRepository.save(commentEntity);
+        commentsRepository.saveAndFlush(commentEntity);
 
         return mapToCommentDto(commentEntity);
     }

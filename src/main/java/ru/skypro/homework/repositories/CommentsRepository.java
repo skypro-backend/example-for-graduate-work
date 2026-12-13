@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface CommentsRepository extends JpaRepository<CommentsEntity, Integer> {
 
-    List<CommentsEntity> findAllByAdPkOrderByCreatedAtAsc(Integer adPk);
+    List<CommentsEntity> findAllByAdPkOrderByCreatedAtDesc(Integer adPk);
 }
