@@ -13,10 +13,11 @@ public class CommentEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "text", nullable = false, length = 64)
     private String text;
 
-    @Column(name = "created_at")
-    private LocalDateTime createdAt; // В DTO это Long (миллисекунды), но в БД лучше хранить дату
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id")
