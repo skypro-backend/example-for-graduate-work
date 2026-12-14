@@ -3,11 +3,14 @@ package ru.skypro.homework.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.UpdateUser;
 import ru.skypro.homework.dto.User;
 import ru.skypro.homework.entity.UserEntity;
 import ru.skypro.homework.mapper.UserMapper;
 import ru.skypro.homework.repository.UserRepository;
+import ru.skypro.homework.service.FileService;
 import ru.skypro.homework.service.UserService;
 
 @Service
@@ -18,6 +21,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final SecurityUtils securityUtils;
     private final PasswordEncoder passwordEncoder;
+    private final FileService fileService;
 
     @Override
     public User getUser() {
@@ -43,5 +47,17 @@ public class UserServiceImpl implements UserService {
 
         currentUser.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(currentUser);
+    }
+
+    @Override
+    @Transactional
+    public void updateUserImage(MultipartFile image) {
+        UserEntity currentUser = securityUtils.getCurrentUser();
+
+        if (image != null && !image.isEmpty()) {
+            String imageUrl = fileService.uploadImage(image, "users");
+            currentUser.setImage(imageUrl);
+            userRepository.save(currentUser);
+        }
     }
 }

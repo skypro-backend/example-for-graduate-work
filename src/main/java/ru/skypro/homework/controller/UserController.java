@@ -40,8 +40,9 @@ public class UserController {
     }
 
     @PatchMapping(value = "/me/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Обновление аватара")
+    @Operation(summary = "Обновление аватара авторизованного пользователя")
     public ResponseEntity<Void> updateUserImage(@RequestParam("image") MultipartFile image) {
+        userService.updateUserImage(image);
         return ResponseEntity.ok().build();
     }
 }

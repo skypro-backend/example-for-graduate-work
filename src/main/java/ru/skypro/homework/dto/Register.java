@@ -22,5 +22,5 @@ public class Register {
     private String phone;
 
     @Schema(description = "роль пользователя", example = "USER")
-    private Role role; // На этапе 1 оставим String, на 2-м поменяем на Enum Role
+    private Role role;
 }

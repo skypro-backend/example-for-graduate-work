@@ -11,7 +11,9 @@ import ru.skypro.homework.entity.UserEntity;
 import ru.skypro.homework.mapper.AdsMapper;
 import ru.skypro.homework.repository.AdsRepository;
 import ru.skypro.homework.service.AdsService;
+import ru.skypro.homework.service.FileService;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,6 +24,7 @@ public class AdsServiceImpl implements AdsService {
     private final AdsRepository adsRepository;
     private final AdsMapper adsMapper;
     private final SecurityUtils securityUtils;
+    private final FileService fileService;
 
     @Override
     public Ads getAllAds() {
@@ -40,7 +43,11 @@ public class AdsServiceImpl implements AdsService {
     public Ad addAd(CreateOrUpdateAd createAd, MultipartFile image) {
         AdsEntity entity = adsMapper.toEntity(createAd);
         entity.setAuthor(securityUtils.getCurrentUser());
-        entity.setImage(null); // Картинку будем сохранять на Этапе 4
+
+        if (image != null && !image.isEmpty()) {
+            String imageUrl = fileService.uploadImage(image, "ads");
+            entity.setImage(imageUrl);
+        }
 
         AdsEntity saved = adsRepository.save(entity);
         return adsMapper.toDto(saved);
@@ -49,7 +56,7 @@ public class AdsServiceImpl implements AdsService {
     @Override
     public ExtendedAd getAds(Integer id) {
         AdsEntity entity = adsRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+                .orElseThrow(() -> new IllegalArgumentException("Объявление не найдено"));
         return adsMapper.toExtendedDto(entity);
     }
 
@@ -57,7 +64,7 @@ public class AdsServiceImpl implements AdsService {
     @Transactional
     public void removeAd(Integer id) {
         AdsEntity entity = adsRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+                .orElseThrow(() -> new IllegalArgumentException("Объявление не найдено"));
 
         UserEntity currentUser = securityUtils.getCurrentUser();
         if (!entity.getAuthor().getId().equals(currentUser.getId())
@@ -72,7 +79,7 @@ public class AdsServiceImpl implements AdsService {
     @Transactional
     public Ad updateAds(Integer id, CreateOrUpdateAd updateAd) {
         AdsEntity entity = adsRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+                .orElseThrow(() -> new IllegalArgumentException("Объявление не найдено"));
 
         UserEntity currentUser = securityUtils.getCurrentUser();
         if (!entity.getAuthor().getId().equals(currentUser.getId())
@@ -99,7 +106,31 @@ public class AdsServiceImpl implements AdsService {
     }
 
     @Override
+    @Transactional
     public byte[] updateImage(Integer id, MultipartFile image) {
-        return new byte[0]; // Этап 4
+        AdsEntity entity = adsRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Объявление не найдено"));
+
+        UserEntity currentUser = securityUtils.getCurrentUser();
+        if (!entity.getAuthor().getId().equals(currentUser.getId())
+                && currentUser.getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("У вас нет прав на изменение картинки");
+        }
+
+        if (image != null && !image.isEmpty()) {
+            byte[] bytes;
+            try {
+                bytes = image.getBytes();
+            } catch (IOException e) {
+                throw new RuntimeException("Ошибка чтения файла", e);
+            }
+
+            String imageUrl = fileService.uploadImage(image, "ads");
+            entity.setImage(imageUrl);
+            adsRepository.save(entity);
+
+            return bytes;
+        }
+        return new byte[0];
     }
 }

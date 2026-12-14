@@ -11,7 +11,8 @@ import ru.skypro.homework.entity.AdsEntity;
 @Mapper(componentModel = "spring")
 public interface AdsMapper {
 
-    @Mapping(target = "author", source = "author.id") // <-- Явно указываем, что author = это ID автора
+    @Mapping(target = "author", source = "author.id")
+    @Mapping(target = "pk", source = "pk")
     Ad toDto(AdsEntity entity);
 
     @Mapping(target = "authorFirstName", source = "author.firstName")

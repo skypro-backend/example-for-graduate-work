@@ -12,5 +12,5 @@ public class Comments {
     private Integer count = 0;
 
     @Schema(description = "список комментариев")
-    private List<Comment> results = new ArrayList<>(); // ИНИЦИАЛИЗИРОВАН ПУСТОЙ СПИСОК
+    private List<Comment> results = new ArrayList<>();
 }

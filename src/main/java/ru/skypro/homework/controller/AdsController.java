@@ -27,18 +27,10 @@ public class AdsController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Добавление объявления")
     public ResponseEntity<Ad> addAd(
-            @RequestParam("properties") String propertiesJson,
-            @RequestParam("image") MultipartFile image) {
-        try {
-
-            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-            CreateOrUpdateAd properties = mapper.readValue(propertiesJson, CreateOrUpdateAd.class);
-
-            Ad ad = adsService.addAd(properties, image);
-            return ResponseEntity.status(HttpStatus.CREATED).body(ad);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+            @RequestPart("properties") CreateOrUpdateAd properties,
+            @RequestPart("image") MultipartFile image) {
+        Ad ad = adsService.addAd(properties, image);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ad);
     }
 
     @GetMapping("/{id}")
