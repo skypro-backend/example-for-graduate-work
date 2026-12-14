@@ -8,8 +8,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-import ru.skypro.homework.repositories.UsersRepository;
 
+//import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.UUID;
 
 @Slf4j
@@ -22,7 +25,7 @@ public class ImageService {
     private String uploadDir;
 
     @Transactional
-    public String updateImage(MultipartFile image) {
+    public String updateImage(MultipartFile image, String oldImagePath) {
         //можно будет потом контроль пропорций (Java ImageIO). Но сначала разобраться с выгрузкой и прочим
 
         if (image == null || image.isEmpty()) {
@@ -54,6 +57,20 @@ public class ImageService {
             java.nio.file.Path path = java.nio.file.Paths.get(uploadDir, uniqueFilename);
 
             java.nio.file.Files.createDirectories(path.getParent()); // по необходимости создает все необходимые директории в пути
+
+            if (oldImagePath != null && !oldImagePath.isBlank()) {
+                try {
+                    String filename = oldImagePath.substring(oldImagePath.lastIndexOf("/") + 1);
+
+                    Path filePath = Paths.get(uploadDir, filename).toAbsolutePath();
+
+                    if (Files.deleteIfExists(filePath)) {
+                        log.info("Старое изображение успешно удалено: {}", filename);
+                    }
+                } catch (Exception e) {
+                    log.error("Не удалось удалить старое изображение: {}", oldImagePath, e);
+                }
+            }
 
             image.transferTo(path.toFile()); // Переносит файл из временного хранилища Spring в папку
             log.info("Изображение сохранено");

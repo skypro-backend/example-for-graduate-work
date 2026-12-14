@@ -8,24 +8,13 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
-import ru.skypro.homework.dto.Role;
 import ru.skypro.homework.repositories.UsersRepository;
-
-import java.util.List;
-import java.util.Objects;
-
-import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
 @EnableWebSecurity
@@ -60,7 +49,8 @@ public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable) // отключает проверку CSRF-токена
-                .cors(Customizer.withDefaults()) //Вкл поддержку CORS, чтобы localhost:3000 мог делать запросы на localhost:8080. По умолчанию это запрещено для защиты от CSRF-атак, позже буду смотреть подробнее. Customizer.withDefaults() - стандартная конфигурация/рабочая заглушка
+                .cors(Customizer.withDefaults()) //Вкл поддержку CORS, чтобы localhost:3000 мог делать запросы на localhost:8080. По умолчанию это запрещено для защиты от CSRF-атак,
+                // Customizer.withDefaults() - стандартная конфигурация/рабочая заглушка, подхватит бин CorsConfigurationSource
                 .authorizeHttpRequests( // кого куда пускать
                         a -> a
                                         .requestMatchers(AUTH_WHITELIST) //запрос на путь из AUTH_WHITELIST
@@ -80,14 +70,3 @@ public class WebSecurityConfig {
     }
 
 }
-
-
-//public interface UserDetails {
-//    Collection<? extends GrantedAuthority> getAuthorities(); // Полномочия (роли)
-//    String getPassword(); // Зашифрованный пароль
-//    String getUsername(); // Логин (email)
-//    boolean isAccountNonExpired(); // Аккаунт не просрочен?
-//    boolean isAccountNonLocked(); // Аккаунт не заблокирован?
-//    boolean isCredentialsNonExpired(); // Пароль не просрочен?
-//    boolean isEnabled(); // Аккаунт активен?
-//}
