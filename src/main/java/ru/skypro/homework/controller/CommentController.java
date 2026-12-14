@@ -7,13 +7,16 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import ru.skypro.homework.dto.CommentDTO;
 import ru.skypro.homework.dto.CommentsDTO;
 import ru.skypro.homework.dto.CreateOrUpdateCommentDTO;
+import ru.skypro.homework.service.CommentService;
 
 import javax.validation.Valid;
-import java.util.Collections;
+import java.util.Collection;
 
 @RestController
 @RequiredArgsConstructor
@@ -21,81 +24,70 @@ import java.util.Collections;
 @Tag(name = "Комментарии", description = "API для работы с комментариями")
 public class CommentController {
 
-    // private final CommentService commentService;  // раскомментируем на Этапе III
+    private final CommentService commentService;
 
     @Operation(summary = "Получение комментариев объявления")
-    @ApiResponses(value = {
+    @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "404", description = "Объявление не найдено")
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Not found")
     })
     @GetMapping
     public ResponseEntity<CommentsDTO> getComments(
             @Parameter(description = "ID объявления") @PathVariable Integer adId) {
-        // TODO: реализовать на Этапе III
-        return ResponseEntity.ok(new CommentsDTO(0, Collections.emptyList()));
+        return ResponseEntity.ok(commentService.getComments(adId));
     }
 
     @Operation(summary = "Добавление комментария к объявлению")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Комментарий создан"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "404", description = "Объявление не найдено")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "OK"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Not found")
     })
     @PostMapping
     public ResponseEntity<CommentDTO> addComment(
-            @Parameter(description = "ID объявления") @PathVariable Integer adId,
-            @Valid @RequestBody CreateOrUpdateCommentDTO comment) {
-        // TODO: реализовать на Этапе III
-        // Возвращаем DTO с ID (pk) созданного комментария
-        CommentDTO response = CommentDTO.builder()
-                .pk(1)  // заглушка, потом будет реальный ID
-                .author(1)
-                .authorImage("/users/1/image")
-                .authorFirstName("Иван")
-                .createdAt(System.currentTimeMillis())
-                .text(comment.getText())
-                .build();
-        return ResponseEntity.ok(response);
+            @PathVariable Integer adId,
+            @Valid @RequestBody CreateOrUpdateCommentDTO comment,
+            Authentication authentication) {
+        return ResponseEntity.ok(
+                commentService.addComment(adId, comment, authentication.getName()));
     }
 
     @Operation(summary = "Удаление комментария")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Комментарий удалён"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Доступ запрещён"),
-            @ApiResponse(responseCode = "404", description = "Комментарий не найден")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "OK"),
+            @ApiResponse(responseCode = "403", description = "Forbidden"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Not found")
     })
     @DeleteMapping("/{commentId}")
     public ResponseEntity<Void> deleteComment(
-            @Parameter(description = "ID объявления") @PathVariable Integer adId,
-            @Parameter(description = "ID комментария") @PathVariable Integer commentId) {
-        // TODO: реализовать на Этапе III
+            @PathVariable Integer adId,
+            @PathVariable Integer commentId,
+            Authentication authentication) {
+        commentService.deleteComment(adId, commentId, authentication.getName(), isAdmin(authentication));
         return ResponseEntity.ok().build();
     }
 
     @Operation(summary = "Обновление комментария")
-    @ApiResponses(value = {
+    @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Доступ запрещён"),
-            @ApiResponse(responseCode = "404", description = "Комментарий не найден")
+            @ApiResponse(responseCode = "403", description = "Forbidden"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Not found")
     })
     @PatchMapping("/{commentId}")
     public ResponseEntity<CommentDTO> updateComment(
-            @Parameter(description = "ID объявления") @PathVariable Integer adId,
-            @Parameter(description = "ID комментария") @PathVariable Integer commentId,
-            @Valid @RequestBody CreateOrUpdateCommentDTO comment) {
-        // TODO: реализовать на Этапе III
-        // Возвращаем обновлённый DTO
-        CommentDTO response = CommentDTO.builder()
-                .pk(commentId)
-                .author(1)
-                .authorImage("/users/1/image")
-                .authorFirstName("Иван")
-                .createdAt(System.currentTimeMillis())
-                .text(comment.getText())
-                .build();
-        return ResponseEntity.ok(response);
+            @PathVariable Integer adId,
+            @PathVariable Integer commentId,
+            @Valid @RequestBody CreateOrUpdateCommentDTO comment,
+            Authentication authentication) {
+        return ResponseEntity.ok(commentService.updateComment(
+                adId, commentId, comment, authentication.getName(), isAdmin(authentication)));
+    }
+
+    private boolean isAdmin(Authentication authentication) {
+        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+        return authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 }

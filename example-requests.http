@@ -1,73 +1,132 @@
-GET http://localhost:8080/ads/1/comments
-Content-Type: application/json
-Authorization: Basic user@gmail.com password
-
-###
-POST http://localhost:8080/login
-Content-Type: application/json
-
-{
-  "username": "user@gmail.com",
-  "password": "password"
-}
-
-###
+### 1. Регистрация ivan
 POST http://localhost:8080/register
 Content-Type: application/json
 
 {
-  "username": "user@gmail.com",
-  "password": "password",
-  "firstName": " asdad",
-  "lastName": " asdad",
-  "phone": " asdad",
+  "username": "ivan",
+  "password": "password123",
+  "firstName": "Иван",
+  "lastName": "Иванов",
+  "phone": "+7(900)123-45-67",
   "role": "USER"
 }
 
-###
-GET http://localhost:8080/ads/me
+### 2. Регистрация vasya
+POST http://localhost:8080/register
 Content-Type: application/json
-Authorization: Basic user@gmail.com password
-
-###
-GET http://localhost:8080/users/me
-Content-Type: application/json
-Authorization: Basic user@gmail.com password
-
-###
-PATCH http://localhost:8080/users/me
-Content-Type: application/json
-Authorization: Basic user@gmail.com password
 
 {
-  "phone": "33333",
-  "lastName": "Ivanov",
-  "firstName": "Ivan"
+  "username": "vasya",
+  "password": "password123",
+  "firstName": "Вася",
+  "lastName": "Петров",
+  "phone": "+7(900)987-65-43",
+  "role": "USER"
 }
 
-###
+### 3. Регистрация admin
+POST http://localhost:8080/register
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin12345",
+  "firstName": "Админ",
+  "lastName": "Системы",
+  "phone": "+7(900)000-00-00",
+  "role": "ADMIN"
+}
+
+### 4. Логин ivan (получаем токен для Basic Auth)
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "username": "ivan",
+  "password": "password123"
+}
+
+### 5. GET /ads без авторизации (должен быть 200)
 GET http://localhost:8080/ads
-Content-Type: application/json
-Authorization: Basic user@gmail.com password
+Accept: application/json
 
-###
-POST http://localhost:8080/users/set_password
-Content-Type: application/json
-Authorization: Basic user@gmail.com password
-
-{
-  "newPassword": "password",
-  "currentPassword": "password1"
-}
-
-###
+### 6. Создание объявления от ivan (Basic Auth: ivan:password123)
 POST http://localhost:8080/ads
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+Authorization: Basic aXZhbjpwYXNzd29yZDEyMw==
+
+--WebAppBoundary
+Content-Disposition: form-data; name="properties"
 Content-Type: application/json
-Authorization: Basic user@gmail.com password
 
 {
-  "price": 123,
-  "description": "123",
-  "title": "123"
+  "title": "Велосипед",
+  "price": 5000,
+  "description": "Новый велосипед"
+}
+--WebAppBoundary
+Content-Disposition: form-data; name="image"; filename="bike.jpg"
+Content-Type: image/jpeg
+
+< ./bike.jpg
+--WebAppBoundary--
+
+### 7. Получение объявления (должен быть 200)
+GET http://localhost:8080/ads/1
+Accept: application/json
+
+### 8. Попытка изменить чужое объявление от vasya (должен быть 403)
+PATCH http://localhost:8080/ads/1
+Content-Type: application/json
+Authorization: Basic dmFzeWE6cGFzc3dvcmQxMjM=
+
+{
+  "title": "Изменённый велосипед",
+  "price": 6000,
+  "description": "Изменённое описание"
 }
 
+### 9. Изменение своего объявления от ivan (должен быть 200)
+PATCH http://localhost:8080/ads/1
+Content-Type: application/json
+Authorization: Basic aXZhbjpwYXNzd29yZDEyMw==
+
+{
+  "title": "Обновлённый велосипед",
+  "price": 7000,
+  "description": "Обновлённое описание"
+}
+
+### 10. Удаление чужого объявления от admin (должен быть 204)
+DELETE http://localhost:8080/ads/1
+Authorization: Basic YWRtaW46YWRtaW4xMjM0NQ==
+
+### 11. Получение несуществующего объявления (должен быть 404)
+GET http://localhost:8080/ads/99999
+Accept: application/json
+
+### 12. Добавление комментария от ivan
+POST http://localhost:8080/ads/1/comments
+Content-Type: application/json
+Authorization: Basic aXZhbjpwYXNzd29yZDEyMw==
+
+{
+  "text": "Отличный велосипед!"
+}
+
+### 13. Получение комментариев (должен быть 200)
+GET http://localhost:8080/ads/1/comments
+Accept: application/json
+
+### 14. Попытка изменить чужой комментарий от vasya (должен быть 403)
+PATCH http://localhost:8080/ads/1/comments/1
+Content-Type: application/json
+Authorization: Basic dmFzeWE6cGFzc3dvcmQxMjM=
+
+{
+  "text": "Изменённый комментарий"
+}
+
+### 15. Удаление чужого комментария от admin (должен быть 200)
+DELETE http://localhost:8080/ads/1/comments/1
+Authorization: Basic YWRtaW46YWRtaW4xMjM0NQ==

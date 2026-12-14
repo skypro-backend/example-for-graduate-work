@@ -6,64 +6,67 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.NewPasswordDTO;
 import ru.skypro.homework.dto.UpdateUserDTO;
 import ru.skypro.homework.dto.UserDTO;
+import ru.skypro.homework.service.AuthService;
+import ru.skypro.homework.service.UserService;
 
 import javax.validation.Valid;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/users")
-@Tag(name = "Пользователи", description = "API для работы с пользователями")
+@Tag(name = "Пользователи")
 public class UserController {
 
-    // private final UserService userService;  // раскомментируем на Этапе III
+    private final UserService userService;
+    private final AuthService authService;
 
     @Operation(summary = "Обновление пароля")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Пароль успешно обновлён"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Доступ запрещён")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "OK"),
+            @ApiResponse(responseCode = "400", description = "Bad Request"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     @PostMapping("/set_password")
-    public ResponseEntity<Void> setPassword(@Valid @RequestBody NewPasswordDTO newPassword) {
-        // TODO: реализовать на Этапе III
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Void> setPassword(
+            Authentication authentication,
+            @Valid @RequestBody NewPasswordDTO newPassword) {
+        try {
+            authService.changePassword(
+                    authentication.getName(),
+                    newPassword.getCurrentPassword(),
+                    newPassword.getNewPassword()
+            );
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @Operation(summary = "Получение информации об авторизованном пользователе")
-    @ApiResponses(value = {
+    @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован")
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     @GetMapping("/me")
-    public ResponseEntity<UserDTO> getUser() {
-        // TODO: реализовать на Этапе III
-        return ResponseEntity.ok(new UserDTO());
+    public ResponseEntity<UserDTO> getUser(Authentication authentication) {
+        return ResponseEntity.ok(userService.getCurrentUser(authentication.getName()));
     }
 
     @Operation(summary = "Обновление информации об авторизованном пользователе")
-    @ApiResponses(value = {
+    @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован")
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     @PatchMapping("/me")
-    public ResponseEntity<UpdateUserDTO> updateUser(@Valid @RequestBody UpdateUserDTO updateUser) {
-        // TODO: реализовать на Этапе III
+    public ResponseEntity<UpdateUserDTO> updateUser(
+            Authentication authentication,
+            @Valid @RequestBody UpdateUserDTO updateUser) {
+        userService.updateCurrentUser(authentication.getName(), updateUser);
         return ResponseEntity.ok(updateUser);
-    }
-
-    @Operation(summary = "Обновление аватара авторизованного пользователя")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован")
-    })
-    @PatchMapping(value = "/me/image", consumes = "multipart/form-data")
-    public ResponseEntity<Void> updateUserImage(@RequestPart("image") MultipartFile image) {
-        // TODO: реализовать на Этапе IV
-        return ResponseEntity.ok().build();
     }
 }

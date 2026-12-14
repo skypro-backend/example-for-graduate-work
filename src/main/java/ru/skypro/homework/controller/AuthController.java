@@ -12,35 +12,40 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import ru.skypro.homework.dto.Login;
 import ru.skypro.homework.dto.Register;
+import ru.skypro.homework.service.AuthService;
 
 import javax.validation.Valid;
 
 @RestController
 @RequiredArgsConstructor
-@Tag(name = "Авторизация и регистрация", description = "API для регистрации и авторизации пользователей")
+@Tag(name = "Авторизация и регистрация")
 public class AuthController {
 
-    // private final AuthService authService;  // раскомментируем на Этапе III
+    private final AuthService authService;
 
     @Operation(summary = "Регистрация пользователя")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Пользователь успешно зарегистрирован"),
-            @ApiResponse(responseCode = "400", description = "Некорректные данные")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Created"),
+            @ApiResponse(responseCode = "400", description = "Bad Request")
     })
     @PostMapping("/register")
     public ResponseEntity<Void> register(@Valid @RequestBody Register register) {
-        // TODO: реализовать на Этапе III
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        try {
+            authService.register(register);
+            return ResponseEntity.status(HttpStatus.CREATED).build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @Operation(summary = "Авторизация пользователя")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Успешная авторизация"),
-            @ApiResponse(responseCode = "401", description = "Неверный логин или пароль")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "OK"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     @PostMapping("/login")
     public ResponseEntity<Void> login(@Valid @RequestBody Login login) {
-        // TODO: реализовать на Этапе III
-        return ResponseEntity.ok().build();
+        boolean valid = authService.login(login);
+        return valid ? ResponseEntity.ok().build() : ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 }

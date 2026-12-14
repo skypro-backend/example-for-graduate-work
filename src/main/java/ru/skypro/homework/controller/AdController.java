@@ -8,17 +8,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.AdDTO;
 import ru.skypro.homework.dto.AdsDTO;
 import ru.skypro.homework.dto.CreateOrUpdateAdDTO;
 import ru.skypro.homework.dto.ExtendedAdDTO;
+import ru.skypro.homework.service.AdService;
 
 import javax.validation.Valid;
-import java.util.Collections;
-
-import static ru.skypro.homework.Constants.AD_IMAGE_PATH;
+import java.io.IOException;
+import java.util.Collection;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,112 +28,74 @@ import static ru.skypro.homework.Constants.AD_IMAGE_PATH;
 @Tag(name = "Объявления", description = "API для работы с объявлениями")
 public class AdController {
 
-    // private final AdService adService;  // раскомментируем на Этапе III
+    private final AdService adService;
 
     @Operation(summary = "Получение всех объявлений")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "OK")
-    })
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "OK")})
     @GetMapping
     public ResponseEntity<AdsDTO> getAllAds() {
-        // TODO: реализовать на Этапе III
-        return ResponseEntity.ok(new AdsDTO(0, Collections.emptyList()));
+        return ResponseEntity.ok(adService.getAllAds());
     }
 
     @Operation(summary = "Добавление объявления")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Объявление создано"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Created"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<AdDTO> addAd(
             @RequestPart("properties") @Valid CreateOrUpdateAdDTO properties,
-            @RequestPart("image") MultipartFile image) {
-        // TODO: реализовать на Этапе III
-        // Возвращаем DTO с ID (pk) созданной сущности
-        AdDTO response = AdDTO.builder()
-                .pk(1)  // заглушка, потом будет реальный ID
-                .author(1)
-                .image(String.format(AD_IMAGE_PATH, 1))
-                .price(properties.getPrice())
-                .title(properties.getTitle())
-                .build();
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+            @RequestPart("image") MultipartFile image,
+            Authentication authentication) throws IOException {
+        AdDTO created = adService.createAd(properties, image.getBytes(), authentication.getName());
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @Operation(summary = "Получение информации об объявлении")
-    @ApiResponses(value = {
+    @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "404", description = "Объявление не найдено")
+            @ApiResponse(responseCode = "404", description = "Not found")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<ExtendedAdDTO> getAds(
-            @Parameter(description = "ID объявления") @PathVariable Integer id) {
-        // TODO: реализовать на Этапе III
-        return ResponseEntity.ok(new ExtendedAdDTO());
+    public ResponseEntity<ExtendedAdDTO> getAds(@PathVariable Integer id) {
+        return ResponseEntity.ok(adService.getAdById(id));
     }
 
     @Operation(summary = "Удаление объявления")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Объявление удалено"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Доступ запрещён"),
-            @ApiResponse(responseCode = "404", description = "Объявление не найдено")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "No Content"),
+            @ApiResponse(responseCode = "403", description = "Forbidden"),
+            @ApiResponse(responseCode = "404", description = "Not found")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> removeAd(
-            @Parameter(description = "ID объявления") @PathVariable Integer id) {
-        // TODO: реализовать на Этапе III
+    public ResponseEntity<Void> removeAd(@PathVariable Integer id, Authentication authentication) {
+        adService.deleteAd(id, authentication.getName(), isAdmin(authentication));
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Обновление информации об объявлении")
-    @ApiResponses(value = {
+    @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Доступ запрещён"),
-            @ApiResponse(responseCode = "404", description = "Объявление не найдено")
+            @ApiResponse(responseCode = "403", description = "Forbidden"),
+            @ApiResponse(responseCode = "404", description = "Not found")
     })
     @PatchMapping("/{id}")
     public ResponseEntity<AdDTO> updateAds(
-            @Parameter(description = "ID объявления") @PathVariable Integer id,
-            @Valid @RequestBody CreateOrUpdateAdDTO properties) {
-        // TODO: реализовать на Этапе III
-        // Возвращаем обновлённый DTO
-        AdDTO response = AdDTO.builder()
-                .pk(id)
-                .author(1)
-                .image(String.format(AD_IMAGE_PATH, id))
-                .price(properties.getPrice())
-                .title(properties.getTitle())
-                .build();
-        return ResponseEntity.ok(response);
+            @PathVariable Integer id,
+            @Valid @RequestBody CreateOrUpdateAdDTO properties,
+            Authentication authentication) {
+        return ResponseEntity.ok(adService.updateAd(id, properties, authentication.getName(), isAdmin(authentication)));
     }
 
     @Operation(summary = "Получение объявлений авторизованного пользователя")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован")
-    })
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "OK")})
     @GetMapping("/me")
-    public ResponseEntity<AdsDTO> getAdsMe() {
-        // TODO: реализовать на Этапе III
-        return ResponseEntity.ok(new AdsDTO(0, Collections.emptyList()));
+    public ResponseEntity<AdsDTO> getAdsMe(Authentication authentication) {
+        return ResponseEntity.ok(adService.getMyAds(authentication.getName()));
     }
 
-    @Operation(summary = "Обновление картинки объявления")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Доступ запрещён"),
-            @ApiResponse(responseCode = "404", description = "Объявление не найдено")
-    })
-    @PatchMapping(value = "/{id}/image", consumes = "multipart/form-data", produces = "application/octet-stream")
-    public ResponseEntity<byte[]> updateImage(
-            @Parameter(description = "ID объявления") @PathVariable Integer id,
-            @RequestPart("image") MultipartFile image) {
-        // TODO: реализовать на Этапе IV
-        return ResponseEntity.ok(new byte[0]);
+    private boolean isAdmin(Authentication authentication) {
+        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+        return authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 }
