@@ -3,22 +3,30 @@ package ru.skypro.homework.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import ru.skypro.homework.dto.*;
+import ru.skypro.homework.dto.Ad;
+import ru.skypro.homework.dto.Ads;
+import ru.skypro.homework.dto.CreateOrUpdateAd;
+import ru.skypro.homework.dto.ExtendedAd;
+import ru.skypro.homework.service.AdService;
 
 @RestController
 @RequestMapping("/ads")
+@RequiredArgsConstructor
 @Tag(name = "Объявления", description = "Операции с объявлениями")
 public class AdController {
+
+    private final AdService adService;
 
     @GetMapping
     @Operation(summary = "Получение всех объявлений")
     @ApiResponse(responseCode = "200", description = "OK")
     public ResponseEntity<Ads> getAllAds() {
-        return ResponseEntity.ok(new Ads());
+        return ResponseEntity.ok(adService.getAllAds());
     }
 
     @PostMapping
@@ -27,7 +35,7 @@ public class AdController {
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     public ResponseEntity<Ad> addAd(@RequestPart("properties") CreateOrUpdateAd properties,
                                     @RequestPart("image") MultipartFile image) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(new Ad());
+        return ResponseEntity.status(HttpStatus.CREATED).body(adService.addAd(properties));
     }
 
     @GetMapping("/{id}")
@@ -46,6 +54,7 @@ public class AdController {
     @ApiResponse(responseCode = "403", description = "Forbidden")
     @ApiResponse(responseCode = "404", description = "Not found")
     public ResponseEntity<Void> removeAd(@PathVariable Integer id) {
+        adService.deleteAd(id.longValue());
         return ResponseEntity.noContent().build();
     }
 
