@@ -62,7 +62,7 @@ public class UsersServiceImpl implements UsersService {
     @Transactional
     public void updateUserImage(MultipartFile image) {
         UsersEntity userEntity = getCurrentUser();
-        userEntity.setImage(imageService.updateImage(image));
+        userEntity.setImage(imageService.updateImage(image,userEntity.getImage()));
         usersRepository.save(userEntity);
     }
 

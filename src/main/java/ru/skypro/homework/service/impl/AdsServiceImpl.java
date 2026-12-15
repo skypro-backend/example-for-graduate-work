@@ -75,7 +75,7 @@ public class AdsServiceImpl implements AdsService {
         adEntity.setTitle(properties.getTitle());
         adEntity.setPrice(properties.getPrice());
         adEntity.setDescription(properties.getDescription());
-        adEntity.setImage(imageService.updateImage(image));
+        adEntity.setImage(imageService.updateImage(image,null));
 
         adsRepository.save(adEntity);
 
@@ -118,8 +118,7 @@ public class AdsServiceImpl implements AdsService {
 
         permissionService.checkAdAccess(adEntity);
 
-        adEntity.setImage(imageService.updateImage(image));
-
+        adEntity.setImage(imageService.updateImage(image,adEntity.getImage()));
         adsRepository.save(adEntity);
 
         try {
