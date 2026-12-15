@@ -2,9 +2,12 @@ package ru.skypro.homework.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-
+/**
+ * DTO для регистрации нового пользователя.
+ */
 @Data
 @Schema(description = "Данные для регистрации")
+
 public class Register {
     @Schema(description = "логин", minLength = 4, maxLength = 32, example = "user@mail.ru")
     private String username;

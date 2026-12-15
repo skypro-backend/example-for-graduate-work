@@ -12,11 +12,18 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
+/**
+ * Реализация сервиса для работы с файлами.
+ * Сохраняет файлы в папку uploads в корне проекта и отдаёт их по URL.
+ */
 @Service
 public class FileServiceImpl implements FileService {
 
     private final Path rootLocation = Paths.get(System.getProperty("user.dir"), "uploads");
 
+    /**
+     * Конструктор создаёт папку uploads, если её нет.
+     */
     public FileServiceImpl() {
         try {
             Files.createDirectories(rootLocation);
@@ -25,6 +32,9 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String uploadImage(MultipartFile file, String subfolder) {
         try {
@@ -47,6 +57,9 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Resource downloadImage(String path) {
         String cleanPath = path.replace("/images/", "");

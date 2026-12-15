@@ -2,9 +2,12 @@ package ru.skypro.homework.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-
+/**
+ * DTO с информацией о пользователе.
+ */
 @Data
 @Schema(description = "Информация о пользователе")
+
 public class User {
 
     @Schema(description = "id пользователя", example = "1")

@@ -13,6 +13,10 @@ import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.FileService;
 import ru.skypro.homework.service.UserService;
 
+/**
+ * Реализация сервиса для работы с пользователями.
+ * Использует UserRepository для доступа к БД и UserMapper для преобразования Entity ↔ DTO.
+ */
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -23,12 +27,18 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final FileService fileService;
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public User getUser() {
         UserEntity currentUser = securityUtils.getCurrentUser();
         return userMapper.toDto(currentUser);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public UpdateUser updateUser(UpdateUser updateUser) {
         UserEntity currentUser = securityUtils.getCurrentUser();
@@ -37,6 +47,9 @@ public class UserServiceImpl implements UserService {
         return userMapper.toUpdateUserDto(saved);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setPassword(String currentPassword, String newPassword) {
         UserEntity currentUser = securityUtils.getCurrentUser();
@@ -49,6 +62,9 @@ public class UserServiceImpl implements UserService {
         userRepository.save(currentUser);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void updateUserImage(MultipartFile image) {

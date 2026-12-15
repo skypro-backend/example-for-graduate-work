@@ -2,7 +2,10 @@ package ru.skypro.homework.entity;
 
 import lombok.Data;
 import javax.persistence.*;
-
+/**
+ * Сущность объявления для таблицы ads.
+ * Хранит заголовок, цену, описание, картинку и ссылку на автора.
+ */
 @Data
 @Entity
 @Table(name = "ads")

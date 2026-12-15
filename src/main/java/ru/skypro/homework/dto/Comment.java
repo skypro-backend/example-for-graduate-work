@@ -2,9 +2,12 @@ package ru.skypro.homework.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-
+/**
+ * DTO с информацией о комментарии.
+ */
 @Data
 @Schema(description = "Информация о комментарии")
+
 public class Comment {
     @Schema(description = "id автора комментария", example = "1")
     private Integer author;

@@ -4,7 +4,10 @@ import lombok.Data;
 import ru.skypro.homework.dto.Role;
 import javax.persistence.*;
 import java.util.List;
-
+/**
+ * Сущность пользователя для таблицы users.
+ * Хранит email, пароль, имя, фамилию, телефон, роль, аватар и связи с объявлениями и комментариями.
+ */
 @Data
 @Entity
 @Table(name = "users")

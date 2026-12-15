@@ -37,7 +37,7 @@ public class AdsIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // Создаём пользователя в H2, чтобы SecurityUtils его нашёл
+
         if (userRepository.findByEmail("user@mail.ru").isEmpty()) {
             UserEntity user = new UserEntity();
             user.setEmail("user@mail.ru");

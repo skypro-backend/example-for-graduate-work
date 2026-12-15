@@ -19,6 +19,10 @@ import ru.skypro.homework.service.CommentService;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Реализация сервиса для работы с комментариями.
+ * Использует CommentRepository и AdsRepository для доступа к БД, CommentMapper для маппинга.
+ */
 @Service
 @RequiredArgsConstructor
 public class CommentServiceImpl implements CommentService {
@@ -28,6 +32,9 @@ public class CommentServiceImpl implements CommentService {
     private final CommentMapper commentMapper;
     private final SecurityUtils securityUtils;
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Comments getComments(Integer adsId) {
         List<Comment> comments = commentRepository.findAllByAdsPk(adsId).stream()
@@ -40,11 +47,14 @@ public class CommentServiceImpl implements CommentService {
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Comment addComment(Integer adsId, CreateOrUpdateComment createComment) {
         AdsEntity ads = adsRepository.findById(adsId)
-                .orElseThrow(() -> new RuntimeException("Объявление не найдено"));
+                .orElseThrow(() -> new IllegalArgumentException("Объявление не найдено"));
 
         CommentEntity entity = commentMapper.toEntity(createComment);
         entity.setAuthor(securityUtils.getCurrentUser());
@@ -55,14 +65,17 @@ public class CommentServiceImpl implements CommentService {
         return commentMapper.toDto(saved);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void deleteComment(Integer adsId, Integer commentId) {
         CommentEntity entity = commentRepository.findById(commentId)
-                .orElseThrow(() -> new RuntimeException("Комментарий не найден"));
+                .orElseThrow(() -> new IllegalArgumentException("Комментарий не найден"));
 
         if (!entity.getAds().getPk().equals(adsId)) {
-            throw new RuntimeException("Комментарий не принадлежит этому объявлению");
+            throw new IllegalArgumentException("Комментарий не принадлежит этому объявлению");
         }
 
         UserEntity currentUser = securityUtils.getCurrentUser();
@@ -74,14 +87,17 @@ public class CommentServiceImpl implements CommentService {
         commentRepository.delete(entity);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Comment updateComment(Integer adsId, Integer commentId, CreateOrUpdateComment updateComment) {
         CommentEntity entity = commentRepository.findById(commentId)
-                .orElseThrow(() -> new RuntimeException("Комментарий не найден"));
+                .orElseThrow(() -> new IllegalArgumentException("Комментарий не найден"));
 
         if (!entity.getAds().getPk().equals(adsId)) {
-            throw new RuntimeException("Комментарий не принадлежит этому объявлению");
+            throw new IllegalArgumentException("Комментарий не принадлежит этому объявлению");
         }
 
         UserEntity currentUser = securityUtils.getCurrentUser();

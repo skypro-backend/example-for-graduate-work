@@ -17,6 +17,10 @@ import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Реализация сервиса для работы с объявлениями.
+ * Использует AdsRepository для доступа к БД, AdsMapper для маппинга и FileService для картинок.
+ */
 @Service
 @RequiredArgsConstructor
 public class AdsServiceImpl implements AdsService {
@@ -26,6 +30,9 @@ public class AdsServiceImpl implements AdsService {
     private final SecurityUtils securityUtils;
     private final FileService fileService;
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Ads getAllAds() {
         List<Ad> ads = adsRepository.findAll().stream()
@@ -38,6 +45,9 @@ public class AdsServiceImpl implements AdsService {
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Ad addAd(CreateOrUpdateAd createAd, MultipartFile image) {
@@ -53,6 +63,9 @@ public class AdsServiceImpl implements AdsService {
         return adsMapper.toDto(saved);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ExtendedAd getAds(Integer id) {
         AdsEntity entity = adsRepository.findById(id)
@@ -60,6 +73,9 @@ public class AdsServiceImpl implements AdsService {
         return adsMapper.toExtendedDto(entity);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void removeAd(Integer id) {
@@ -75,6 +91,9 @@ public class AdsServiceImpl implements AdsService {
         adsRepository.delete(entity);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Ad updateAds(Integer id, CreateOrUpdateAd updateAd) {
@@ -92,6 +111,9 @@ public class AdsServiceImpl implements AdsService {
         return adsMapper.toDto(saved);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Ads getAdsMe() {
         UserEntity currentUser = securityUtils.getCurrentUser();
@@ -105,6 +127,9 @@ public class AdsServiceImpl implements AdsService {
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public byte[] updateImage(Integer id, MultipartFile image) {
