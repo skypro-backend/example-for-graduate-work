@@ -12,6 +12,8 @@ import ru.skypro.homework.dto.UpdateUser;
 import ru.skypro.homework.dto.User;
 import ru.skypro.homework.service.UserService;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
@@ -47,10 +49,8 @@ public class UserController {
     }
 
     @PatchMapping("/me/image")
-    @Operation(summary = "Обновление аватара авторизованного пользователя")
-    @ApiResponse(responseCode = "200", description = "OK")
-    @ApiResponse(responseCode = "401", description = "Unauthorized")
-    public ResponseEntity<Void> updateUserImage(@RequestParam("image") MultipartFile image) {
+    public ResponseEntity<Void> updateUserImage(@RequestParam("image") MultipartFile image) throws IOException {
+        userService.updateUserImage(image);
         return ResponseEntity.ok().build();
     }
 }

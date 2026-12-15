@@ -14,6 +14,8 @@ import ru.skypro.homework.dto.CreateOrUpdateAd;
 import ru.skypro.homework.dto.ExtendedAd;
 import ru.skypro.homework.service.AdService;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping("/ads")
 @RequiredArgsConstructor
@@ -30,12 +32,9 @@ public class AdController {
     }
 
     @PostMapping
-    @Operation(summary = "Добавление объявления")
-    @ApiResponse(responseCode = "201", description = "Created")
-    @ApiResponse(responseCode = "401", description = "Unauthorized")
     public ResponseEntity<Ad> addAd(@RequestPart("properties") CreateOrUpdateAd properties,
-                                    @RequestPart("image") MultipartFile image) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(adService.addAd(properties));
+                                    @RequestPart("image") MultipartFile image) throws IOException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(adService.addAd(properties, image));
     }
 
     @GetMapping("/{id}")
