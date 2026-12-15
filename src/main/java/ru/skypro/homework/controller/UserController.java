@@ -16,6 +16,9 @@ import ru.skypro.homework.service.UserService;
 
 import javax.validation.Valid;
 
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/users")
@@ -68,5 +71,34 @@ public class UserController {
             @Valid @RequestBody UpdateUserDTO updateUser) {
         userService.updateCurrentUser(authentication.getName(), updateUser);
         return ResponseEntity.ok(updateUser);
+    }
+    @Operation(summary = "Получение аватара пользователя")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "OK"),
+            @ApiResponse(responseCode = "204", description = "No Content"),
+            @ApiResponse(responseCode = "404", description = "Not found")
+    })
+    @GetMapping(value = "/{userId}/image",
+            produces = {MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE,
+                    MediaType.IMAGE_GIF_VALUE, MediaType.APPLICATION_OCTET_STREAM_VALUE})
+    public ResponseEntity<byte[]> getUserImage(@PathVariable Integer userId) {
+        byte[] image = userService.getImage(userId);
+        return image == null
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.ok(image);
+    }
+
+    @Operation(summary = "Обновление аватара авторизованного пользователя")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "OK"),
+            @ApiResponse(responseCode = "400", description = "Bad Request"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
+    })
+    @PatchMapping(value = "/me/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Void> updateUserImage(
+            @RequestPart("image") MultipartFile image,
+            Authentication authentication) {
+        userService.updateImage(authentication.getName(), image);
+        return ResponseEntity.ok().build();
     }
 }
