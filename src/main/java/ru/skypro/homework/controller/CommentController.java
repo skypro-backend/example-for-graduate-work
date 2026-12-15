@@ -11,6 +11,8 @@ import ru.skypro.homework.dto.Comments;
 import ru.skypro.homework.dto.CreateOrUpdateComment;
 import ru.skypro.homework.service.CommentService;
 
+import javax.validation.Valid;
+
 @RestController
 @RequestMapping("/ads")
 @RequiredArgsConstructor
@@ -58,7 +60,9 @@ public class CommentController {
     @ApiResponse(responseCode = "404", description = "Not found")
     public ResponseEntity<Comment> updateComment(@PathVariable Integer adId,
                                                  @PathVariable Integer commentId,
-                                                 @RequestBody CreateOrUpdateComment createOrUpdateComment) {
-        return ResponseEntity.ok(new Comment());
+                                                 @Valid @RequestBody CreateOrUpdateComment createOrUpdateComment) {
+        return commentService.updateComment(commentId.longValue(), createOrUpdateComment)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

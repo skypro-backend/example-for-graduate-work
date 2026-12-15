@@ -72,4 +72,16 @@ public class CommentService {
         }
         commentRepository.delete(comment);
     }
+
+    public Optional<Comment> updateComment(Long id, CreateOrUpdateComment dto) {
+        return commentRepository.findById(id).map(comment -> {
+            UserEntity current = getCurrentUser();
+            if (!comment.getAuthor().getId().equals(current.getId())
+                    && !current.getRole().name().equals("ADMIN")) {
+                throw new AccessDeniedException("You are not owner");
+            }
+            comment.setText(dto.getText());
+            return commentMapper.toDto(commentRepository.save(comment));
+        });
+    }
 }

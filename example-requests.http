@@ -71,3 +71,37 @@ Authorization: Basic user@gmail.com password
   "title": "123"
 }
 
+### Получить все объявления
+GET http://localhost:8080/ads
+
+### Получить объявление по ID
+GET http://localhost:8080/ads/2
+
+### Добавить комментарий
+POST http://localhost:8080/ads/2/comments
+Authorization: Basic dXNlckBleGFtcGxlLmNvbTpwYXNzd29yZDEyMw==
+Content-Type: application/json
+
+{
+  "text": "Отличный велосипед, рекомендую!"
+}
+
+### Получить комментарии
+GET http://localhost:8080/ads/2/comments
+
+### Регистрация с коротким паролем (должна быть 400)
+POST http://localhost:8080/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "123",
+  "firstName": "Иван",
+  "lastName": "Иванов",
+  "phone": "+7(999)123-45-67",
+  "role": "USER"
+}
+
+### Проверка anyRequest (авторизация)
+GET http://localhost:8080/images/1
+Authorization: Basic dXNlckBleGFtcGxlLmNvbTpwYXNzd29yZDEyMw==

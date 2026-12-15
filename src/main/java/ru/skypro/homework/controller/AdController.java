@@ -14,6 +14,7 @@ import ru.skypro.homework.dto.CreateOrUpdateAd;
 import ru.skypro.homework.dto.ExtendedAd;
 import ru.skypro.homework.service.AdService;
 
+import javax.validation.Valid;
 import java.io.IOException;
 
 @RestController
@@ -32,6 +33,9 @@ public class AdController {
     }
 
     @PostMapping
+    @Operation(summary = "Добавление объявления")
+    @ApiResponse(responseCode = "201", description = "Created")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
     public ResponseEntity<Ad> addAd(@RequestPart("properties") CreateOrUpdateAd properties,
                                     @RequestPart("image") MultipartFile image) throws IOException {
         return ResponseEntity.status(HttpStatus.CREATED).body(adService.addAd(properties, image));
@@ -43,7 +47,9 @@ public class AdController {
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @ApiResponse(responseCode = "404", description = "Not found")
     public ResponseEntity<ExtendedAd> getAds(@PathVariable Integer id) {
-        return ResponseEntity.ok(new ExtendedAd());
+        return adService.getExtendedAdById(id.longValue())
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
@@ -64,8 +70,10 @@ public class AdController {
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @ApiResponse(responseCode = "404", description = "Not found")
     public ResponseEntity<Ad> updateAds(@PathVariable Integer id,
-                                        @RequestBody CreateOrUpdateAd createOrUpdateAd) {
-        return ResponseEntity.ok(new Ad());
+                                        @Valid @RequestBody CreateOrUpdateAd createOrUpdateAd) {
+        return adService.updateAd(id.longValue(), createOrUpdateAd)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/me")
@@ -73,7 +81,7 @@ public class AdController {
     @ApiResponse(responseCode = "200", description = "OK")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     public ResponseEntity<Ads> getAdsMe() {
-        return ResponseEntity.ok(new Ads());
+        return ResponseEntity.ok(adService.getAdsByCurrentUser());
     }
 
     @PatchMapping("/{id}/image")
@@ -83,7 +91,9 @@ public class AdController {
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @ApiResponse(responseCode = "404", description = "Not found")
     public ResponseEntity<byte[]> updateImage(@PathVariable Integer id,
-                                              @RequestParam("image") MultipartFile image) {
-        return ResponseEntity.ok(new byte[0]);
+                                              @RequestParam("image") MultipartFile image) throws
+        IOException {
+            adService.updateAdImage(id.longValue(), image);
+            return ResponseEntity.ok().build();
     }
 }

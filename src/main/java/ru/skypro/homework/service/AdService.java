@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import ru.skypro.homework.dto.Ad;
 import ru.skypro.homework.dto.Ads;
 import ru.skypro.homework.dto.CreateOrUpdateAd;
+import ru.skypro.homework.dto.ExtendedAd;
 import ru.skypro.homework.mapper.AdMapper;
 import ru.skypro.homework.model.AdEntity;
 import ru.skypro.homework.model.ImageEntity;
@@ -77,5 +78,61 @@ public class AdService {
             throw new AccessDeniedException("You are not owner");
         }
         adRepository.delete(ad);
+    }
+
+    public Optional<ExtendedAd> getExtendedAdById(Long id) {
+        return adRepository.findById(id).map(ad -> {
+            ExtendedAd dto = new ExtendedAd();
+            dto.setPk(ad.getId().intValue());
+            dto.setTitle(ad.getTitle());
+            dto.setPrice(ad.getPrice());
+            dto.setDescription(ad.getDescription());
+            dto.setImage(ad.getImage());
+            if (ad.getAuthor() != null) {
+                dto.setAuthorFirstName(ad.getAuthor().getFirstName());
+                dto.setAuthorLastName(ad.getAuthor().getLastName());
+                dto.setEmail(ad.getAuthor().getUsername());
+                dto.setPhone(ad.getAuthor().getPhone());
+            }
+            return dto;
+        });
+    }
+
+    public Optional<Ad> updateAd(Long id, CreateOrUpdateAd dto) {
+        return adRepository.findById(id).map(ad -> {
+            UserEntity current = getCurrentUser();
+            if (!ad.getAuthor().getId().equals(current.getId())
+                    && !current.getRole().name().equals("ADMIN")) {
+                throw new AccessDeniedException("You are not owner");
+            }
+            ad.setTitle(dto.getTitle());
+            ad.setPrice(dto.getPrice());
+            ad.setDescription(dto.getDescription());
+            return adMapper.toDto(adRepository.save(ad));
+        });
+    }
+
+    public Ads getAdsByCurrentUser() {
+        UserEntity current = getCurrentUser();
+        List<Ad> ads = adRepository.findAllByAuthorId(current.getId()).stream()
+                .map(adMapper::toDto)
+                .collect(Collectors.toList());
+        Ads result = new Ads();
+        result.setCount(ads.size());
+        result.setResults(ads);
+        return result;
+    }
+
+    public void updateAdImage(Long id, MultipartFile image) throws IOException {
+        AdEntity ad = adRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Ad not found"));
+        UserEntity current = getCurrentUser();
+        if (!ad.getAuthor().getId().equals(current.getId())
+                && !current.getRole().name().equals("ADMIN")) {
+            throw new AccessDeniedException("You are not owner");
+        }
+        ImageEntity savedImage = imageService.saveImage(image);
+        ad.setImage(imageService.getImageUrl(savedImage.getId()));
+        adRepository.save(ad);
     }
 }
