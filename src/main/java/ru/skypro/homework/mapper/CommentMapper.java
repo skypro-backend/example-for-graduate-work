@@ -8,6 +8,7 @@ import ru.skypro.homework.entity.Comment;
 import java.time.ZoneId;
 
 @Mapper(componentModel = "spring")
+/** MapStruct-маппер между сущностями и DTO комментариев. */
 public interface CommentMapper {
 
     @Mapping(target = "pk", source = "id")

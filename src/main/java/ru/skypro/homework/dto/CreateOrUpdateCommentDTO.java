@@ -8,6 +8,7 @@ import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
+/** DTO для создания или обновления комментария. */
 public class CreateOrUpdateCommentDTO {
 
     @NotBlank

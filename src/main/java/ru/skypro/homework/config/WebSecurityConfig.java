@@ -17,6 +17,7 @@ import static org.springframework.security.config.http.SessionCreationPolicy.STA
 @Configuration
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(prePostEnabled = true)
+/** Конфигурация Spring Security: цепочка фильтров, правила доступа и энкодер паролей. */
 public class WebSecurityConfig {
 
     public static final String[] AUTH_WHITELIST = {

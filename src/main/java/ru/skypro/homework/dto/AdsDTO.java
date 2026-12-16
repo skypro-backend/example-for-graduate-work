@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Список объявлений с общим количеством")
+/** DTO списка объявлений с общим количеством. */
 public class AdsDTO {
 
     @Schema(description = "Общее количество объявлений", example = "100")

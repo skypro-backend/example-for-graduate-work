@@ -30,6 +30,7 @@ import org.springframework.http.MediaType;
 @RequiredArgsConstructor
 @RequestMapping("/ads")
 @Tag(name = "Объявления", description = "API для работы с объявлениями")
+/** Реализация сервиса объявлений с проверкой прав владения. */
 public class AdController {
 
     private final AdService adService;

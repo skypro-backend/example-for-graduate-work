@@ -7,6 +7,7 @@ import javax.validation.constraints.NotBlank;
 
 @Data
 @NoArgsConstructor
+/** DTO учётных данных для авторизации. */
 public class Login {
 
     @NotBlank

@@ -7,6 +7,7 @@ import ru.skypro.homework.dto.ExtendedAdDTO;
 import ru.skypro.homework.entity.Ad;
 
 @Mapper(componentModel = "spring")
+/** MapStruct-маппер между сущностями и DTO объявлений. */
 public interface AdMapper {
 
     @Mapping(target = "pk", source = "id")

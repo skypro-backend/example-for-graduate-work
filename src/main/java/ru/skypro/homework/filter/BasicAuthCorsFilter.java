@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @Component
+/** CORS-фильтр, пропускающий preflight-запросы для Basic Auth. */
 public class BasicAuthCorsFilter extends OncePerRequestFilter {
 
     @Override

@@ -12,12 +12,19 @@ import ru.skypro.homework.service.AuthService;
 
 @Service
 @RequiredArgsConstructor
+/** Реализация сервиса авторизации с хешированием паролей BCrypt. */
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
+    /**
+     * Регистрирует нового пользователя с ролью USER.
+     *
+     * @param register данные регистрации
+     * @throws IllegalArgumentException если логин уже занят
+     */
     public void register(Register register) {
         if (userRepository.existsByUsername(register.getUsername())) {
             throw new IllegalArgumentException("Username already exists");
@@ -34,6 +41,12 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    /**
+     * Проверяет корректность логина и пароля.
+     *
+     * @param login учётные данные
+     * @return {@code true}, если пользователь существует и пароль совпадает
+     */
     public boolean login(Login login) {
         return userRepository.findByUsername(login.getUsername())
                 .filter(u -> passwordEncoder.matches(login.getPassword(), u.getPassword()))
@@ -41,6 +54,14 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    /**
+     * Меняет пароль авторизованного пользователя.
+     *
+     * @param username        логин пользователя
+     * @param currentPassword текущий пароль
+     * @param newPassword     новый пароль
+     * @throws IllegalArgumentException если пользователь не найден или текущий пароль неверен
+     */
     public void changePassword(String username, String currentPassword, String newPassword) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));

@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+/** Реализация сервиса объявлений с проверкой прав владения. */
 public class AdServiceImpl implements AdService {
 
     private final AdRepository adRepository;
@@ -29,6 +30,11 @@ public class AdServiceImpl implements AdService {
     private final AdMapper adMapper;
 
     @Override
+    /**
+     * Возвращает список всех объявлений.
+     *
+     * @return DTO со списком объявлений и их количеством
+     */
     public AdsDTO getAllAds() {
         List<AdDTO> results = adRepository.findAll().stream()
                 .map(adMapper::toDTO)
@@ -37,6 +43,14 @@ public class AdServiceImpl implements AdService {
     }
 
     @Override
+    /**
+     * Создаёт новое объявление от имени указанного автора.
+     *
+     * @param properties данные объявления (title, price, description)
+     * @param image      байты картинки объявления
+     * @param username   логин автора
+     * @return созданное объявление
+     */
     public AdDTO createAd(CreateOrUpdateAdDTO properties, byte[] image, String username) {
         User author = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("Author not found"));
@@ -51,6 +65,13 @@ public class AdServiceImpl implements AdService {
     }
 
     @Override
+    /**
+     * Возвращает объявление по идентификатору с данными автора.
+     *
+     * @param id идентификатор объявления
+     * @return расширенное представление объявления
+     * @throws ru.skypro.homework.exception.NotFoundException если объявление не найдено
+     */
     public ExtendedAdDTO getAdById(Integer id) {
         Ad ad = adRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Ad not found: " + id));
@@ -58,6 +79,15 @@ public class AdServiceImpl implements AdService {
     }
 
     @Override
+    /**
+     * Обновляет объявление. Разрешено только автору или администратору.
+     *
+     * @param id         идентификатор объявления
+     * @param properties новые данные
+     * @param username   логин текущего пользователя
+     * @param isAdmin    флаг роли ADMIN
+     * @return обновлённое объявление
+     */
     public AdDTO updateAd(Integer id, CreateOrUpdateAdDTO properties, String username, boolean isAdmin) {
         Ad ad = adRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Ad not found: " + id));
@@ -69,6 +99,13 @@ public class AdServiceImpl implements AdService {
     }
 
     @Override
+    /**
+     * Удаляет объявление. Разрешено только автору или администратору.
+     *
+     * @param id       идентификатор объявления
+     * @param username логин текущего пользователя
+     * @param isAdmin  флаг роли ADMIN
+     */
     public void deleteAd(Integer id, String username, boolean isAdmin) {
         Ad ad = adRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Ad not found: " + id));
@@ -77,6 +114,12 @@ public class AdServiceImpl implements AdService {
     }
 
     @Override
+    /**
+     * Возвращает объявления указанного автора.
+     *
+     * @param username логин пользователя
+     * @return список объявлений автора
+     */
     public AdsDTO getMyAds(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("User not found"));
@@ -88,6 +131,13 @@ public class AdServiceImpl implements AdService {
 
     // === Этап IV ===
     @Override
+    /**
+     * Возвращает байты картинки объявления.
+     *
+     * @param id идентификатор объявления
+     * @return байты картинки или {@code null}, если не задана
+     * @throws ru.skypro.homework.exception.NotFoundException если объявление не найдено
+     */
     public byte[] getImage(Integer id) {
         Ad ad = adRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Ad not found: " + id));
@@ -95,6 +145,14 @@ public class AdServiceImpl implements AdService {
     }
 
     @Override
+    /**
+     * Обновляет картинку объявления. Разрешено только автору или администратору.
+     *
+     * @param id       идентификатор объявления
+     * @param image    загружаемый файл-картинка
+     * @param username логин текущего пользователя
+     * @param isAdmin  флаг роли ADMIN
+     */
     public void updateImage(Integer id, MultipartFile image, String username, boolean isAdmin) {
         Ad ad = adRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Ad not found: " + id));

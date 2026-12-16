@@ -9,6 +9,7 @@ import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
+/** DTO регистрации нового пользователя. */
 public class Register {
 
     @NotBlank

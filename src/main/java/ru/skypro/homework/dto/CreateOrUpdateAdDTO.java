@@ -11,6 +11,7 @@ import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
+/** DTO для создания или обновления объявления. */
 public class CreateOrUpdateAdDTO {
 
     @NotBlank

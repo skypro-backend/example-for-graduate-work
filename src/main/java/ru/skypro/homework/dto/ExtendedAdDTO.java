@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Полная информация об объявлении")
+/** Расширенное DTO объявления с данными автора и списком комментариев. */
 public class ExtendedAdDTO {
 
     @Schema(description = "ID объявления", example = "1")

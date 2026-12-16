@@ -15,12 +15,19 @@ import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
+/** Реализация сервиса профиля пользователя. */
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
     @Override
+    /**
+     * Возвращает профиль авторизованного пользователя.
+     *
+     * @param username логин пользователя
+     * @return DTO профиля
+     */
     public UserDTO getCurrentUser(String username) {
         return userRepository.findByUsername(username)
                 .map(userMapper::toDTO)
@@ -28,6 +35,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    /**
+     * Обновляет имя, фамилию и телефон пользователя.
+     *
+     * @param username   логин пользователя
+     * @param updateUser новые данные профиля
+     */
     public void updateCurrentUser(String username, UpdateUserDTO updateUser) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("User not found"));
@@ -39,6 +52,13 @@ public class UserServiceImpl implements UserService {
 
     // === Этап IV ===
     @Override
+    /**
+     * Возвращает байты аватара пользователя.
+     *
+     * @param userId идентификатор пользователя
+     * @return байты аватара или {@code null}, если не задан
+     * @throws ru.skypro.homework.exception.NotFoundException если пользователь не найден
+     */
     public byte[] getImage(Integer userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found: " + userId));
@@ -46,6 +66,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    /**
+     * Обновляет аватар авторизованного пользователя.
+     *
+     * @param username логин пользователя
+     * @param image    загружаемый файл-аватар
+     */
     public void updateImage(String username, MultipartFile image) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("User not found"));

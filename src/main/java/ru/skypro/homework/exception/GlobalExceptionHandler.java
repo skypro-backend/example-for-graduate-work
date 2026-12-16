@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
+/** Глобальный обработчик исключений: маппинг ошибок в HTTP-коды. */
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)

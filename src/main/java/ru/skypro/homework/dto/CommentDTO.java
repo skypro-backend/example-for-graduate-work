@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Комментарий к объявлению")
+/** DTO представления комментария. */
 public class CommentDTO {
 
     @Schema(description = "ID автора комментария", example = "1")

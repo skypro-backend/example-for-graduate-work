@@ -14,6 +14,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+/** Менеджер пользователей Spring Security поверх UserRepository. */
 public class CustomUserDetailsManager implements UserDetailsManager {
 
     private final UserRepository userRepository;

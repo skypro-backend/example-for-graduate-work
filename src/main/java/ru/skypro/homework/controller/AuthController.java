@@ -19,6 +19,7 @@ import javax.validation.Valid;
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Авторизация и регистрация")
+/** REST-контроллер авторизации: регистрация, логин, смена пароля. */
 public class AuthController {
 
     private final AuthService authService;

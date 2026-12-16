@@ -6,6 +6,7 @@ import ru.skypro.homework.dto.UserDTO;
 import ru.skypro.homework.entity.User;
 
 @Mapper(componentModel = "spring")
+/** MapStruct-маппер между сущностями и DTO пользователей. */
 public interface UserMapper {
 
     @Mapping(target = "email", source = "username")

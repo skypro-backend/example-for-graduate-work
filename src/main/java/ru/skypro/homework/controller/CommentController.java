@@ -22,6 +22,7 @@ import java.util.Collection;
 @RequiredArgsConstructor
 @RequestMapping("/ads/{adId}/comments")
 @Tag(name = "Комментарии", description = "API для работы с комментариями")
+/** REST-контроллер комментариев: получение, добавление, обновление, удаление. */
 public class CommentController {
 
     private final CommentService commentService;

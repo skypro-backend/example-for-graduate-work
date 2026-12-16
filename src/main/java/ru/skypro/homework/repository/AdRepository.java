@@ -7,6 +7,7 @@ import ru.skypro.homework.entity.Ad;
 import java.util.List;
 
 @Repository
+/** Spring Data репозиторий объявлений. */
 public interface AdRepository extends JpaRepository<Ad, Integer> {
     List<Ad> findByAuthorId(Integer authorId);
 }

@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Список комментариев с общим количеством")
+/** DTO списка комментариев с общим количеством. */
 public class CommentsDTO {
 
     @Schema(description = "Общее количество комментариев", example = "5")

@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Краткая информация об объявлении")
+/** DTO представления объявления в списке. */
 public class AdDTO {
 
     @Schema(description = "ID автора объявления", example = "1")

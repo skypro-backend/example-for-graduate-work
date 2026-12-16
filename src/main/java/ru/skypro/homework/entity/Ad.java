@@ -16,6 +16,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/** JPA-сущность объявления. */
 public class Ad {
 
     @Id

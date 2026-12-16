@@ -7,6 +7,7 @@ import ru.skypro.homework.entity.Comment;
 import java.util.List;
 
 @Repository
+/** Spring Data репозиторий комментариев. */
 public interface CommentRepository extends JpaRepository<Comment, Integer> {
     List<Comment> findByAdId(Integer adId);
     boolean existsByIdAndAdId(Integer id, Integer adId);

@@ -8,6 +8,7 @@ import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
+/** DTO обновления профиля пользователя. */
 public class UpdateUserDTO {
 
     @NotBlank

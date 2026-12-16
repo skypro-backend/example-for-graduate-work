@@ -23,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @RequestMapping("/users")
 @Tag(name = "Пользователи")
+/** REST-контроллер пользователя: профиль, обновление данных и аватар. */
 public class UserController {
 
     private final UserService userService;

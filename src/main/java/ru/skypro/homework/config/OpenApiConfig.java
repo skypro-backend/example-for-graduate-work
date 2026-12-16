@@ -9,8 +9,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+/** Конфигурация OpenAPI: описание API и схема Basic Auth для кнопки Authorize в Swagger. */
 public class OpenApiConfig {
-
     private static final String SECURITY_SCHEME_NAME = "basicAuth";
 
     @Bean

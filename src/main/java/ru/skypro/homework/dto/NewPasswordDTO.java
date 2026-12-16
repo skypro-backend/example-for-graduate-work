@@ -8,6 +8,7 @@ import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
+/** DTO для смены пароля: текущий и новый. */
 public class NewPasswordDTO {
 
     @NotBlank

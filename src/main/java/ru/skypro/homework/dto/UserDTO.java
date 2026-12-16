@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Информация о пользователе")
+/** DTO представления пользователя. */
 public class UserDTO {
 
     @Schema(description = "ID пользователя", example = "1")

@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/** JPA-сущность комментария. */
 public class Comment {
 
     @Id
