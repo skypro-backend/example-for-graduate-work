@@ -42,7 +42,9 @@ class AdServiceTest {
     void getAllAds_shouldReturnAdsDTO() {
         // given
         Ad ad = Ad.builder().id(1).title("Велосипед").price(5000).build();
-        AdDTO dto = new AdDTO(1, 1, "Велосипед", 5000, "/ads/1/image");
+        AdDTO dto = AdDTO.builder()
+                .pk(1).author(1).title("Велосипед").price(5000).image("/ads/1/image")
+                .build();
         when(adRepository.findAll()).thenReturn(List.of(ad));
         when(adMapper.toDTO(ad)).thenReturn(dto);
 
@@ -67,7 +69,9 @@ class AdServiceTest {
         byte[] image = new byte[]{1, 2, 3};
 
         Ad ad = Ad.builder().id(1).title("Велосипед").price(5000).author(author).build();
-        AdDTO dto = new AdDTO(1, 1, "Велосипед", 5000, "/ads/1/image");
+        AdDTO dto = AdDTO.builder()
+                .pk(1).author(1).title("Велосипед").price(5000).image("/ads/1/image")
+                .build();
 
         when(userRepository.findByUsername("ivan")).thenReturn(Optional.of(author));
         when(adRepository.save(any(Ad.class))).thenReturn(ad);
