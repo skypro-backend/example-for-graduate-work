@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-users
+      author: SkYer1309
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column: { name: id, type: SERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: username, type: VARCHAR(255), constraints: { nullable: false, unique: true } }
+              - column: { name: password, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: first_name, type: VARCHAR(255) }
+              - column: { name: last_name, type: VARCHAR(255) }
+              - column: { name: phone, type: VARCHAR(255) }
+              - column: { name: role, type: VARCHAR(50), constraints: { nullable: false } }
+              - column: { name: avatar, type: BYTEA }
