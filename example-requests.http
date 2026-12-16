@@ -71,3 +71,71 @@ Authorization: Basic user@gmail.com password
   "title": "123"
 }
 
+### 1. Регистрация нового пользователя
+POST http://localhost:8080/register
+Content-Type: application/json
+
+{
+  "username": "penguin1@example.com",
+  "password": "password123",
+  "firstName": "Пингвин",
+  "lastName": "Пингвинов",
+  "phone": "+7(999)123-45-67",
+  "role": "USER"
+}
+
+### 2. Получить текущего пользователя (Basic Auth)
+GET http://localhost:8080/users/me
+Authorization: Basic cGVuZ3VpbkBleGFtcGxlLmNvbTpwYXNzd29yZDEyMw==
+
+### 3. Создаем объявление про розы
+POST http://localhost:8080/ads
+Authorization: Basic cGVuZ3VpbkBleGFtcGxlLmNvbTpwYXNzd29yZDEyMw==
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="properties"
+Content-Type: application/json
+
+{
+  "title": "Продам букет роз",
+  "price": 2500,
+  "description": "Свежие розы, 15 штук, ароматные"
+}
+--WebAppBoundary
+Content-Disposition: form-data; name="image"; filename="roses.png"
+Content-Type: image/png
+
+< C:\Users\SnowBoww\Desktop\Java\6477569870.png
+--WebAppBoundary--
+
+### 4. Получить все объявления (без авторизации)
+GET http://localhost:8080/ads
+
+### 5. Добавить комментарий к объявлению
+POST http://localhost:8080/ads/15/comments
+Authorization: Basic cGVuZ3VpbkBleGFtcGxlLmNvbTpwYXNzd29yZDEyMw==
+Content-Type: application/json
+
+{
+  "text": "Отличный пингвин, рекомендую!"
+}
+
+### 6. Получить комментарии объявления
+GET http://localhost:8080/ads/15/comments
+
+### 7. Удалить чужое объявление (второй пользователь)
+DELETE http://localhost:8080/ads/15
+Authorization: Basic dXNlcjJAZXhhbXBsZS5jb206cGFzc3dvcmQxMjM=
+
+### 8. Обновить аватарку
+PATCH http://localhost:8080/users/me/image
+Authorization: Basic cGVuZ3VpbkBleGFtcGxlLmNvbTpwYXNzd29yZDEyMw==
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="image"; filename="avatar.png"
+Content-Type: image/png
+
+< C:\Users\SnowBoww\Pictures\Screenshots\Снимок экрана 2026-12-13 130740.png
+--WebAppBoundary--
