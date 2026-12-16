@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-ads
+      author: SkYer1309
+      changes:
+        - createTable:
+            tableName: ads
+            columns:
+              - column: { name: id, type: SERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: title, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: description, type: VARCHAR(255) }
+              - column: { name: price, type: INTEGER, constraints: { nullable: false } }
+              - column: { name: image, type: BYTEA }
+              - column: { name: created_at, type: TIMESTAMP }
+              - column: { name: author_id, type: INTEGER, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            constraintName: fk_ads_author
+            baseTableName: ads
+            baseColumnNames: author_id
+            referencedTableName: users
+            referencedColumnNames: id
