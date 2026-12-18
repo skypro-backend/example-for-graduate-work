@@ -9,6 +9,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Pageable;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.Ad;
@@ -17,27 +19,45 @@ import ru.skypro.homework.dto.CreateOrUpdateAd;
 import ru.skypro.homework.dto.ExtendedAd;
 import ru.skypro.homework.service.AdService;
 
+import javax.validation.Valid;
 import java.security.Principal;
 import java.util.Optional;
 
+/**
+ * Контроллер управления объявлениями.
+ * Предоставляет CRUD-операции для объявлений с проверкой прав доступа.
+ */
 @CrossOrigin(value = "http://localhost:3000")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/ads")
 public class AdController {
 
+    /** Сервис управления объявлениями */
     private final AdService adService;
 
+    /**
+     * Получение всех объявлений с пагинацией (публичный доступ).
+     * @param pageable параметры пагинации
+     * @return список всех объявлений
+     */
     @Operation(summary = "Получение всех объявлений")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Список объявлений",
                     content = @Content(schema = @Schema(implementation = Ads.class)))
     })
     @GetMapping
-    public ResponseEntity<Ads> getAllAds() {
-        return ResponseEntity.ok(adService.getAllAds());
+    public ResponseEntity<Ads> getAllAds(Pageable pageable) {
+        return ResponseEntity.ok(adService.getAllAds(pageable));
     }
 
+    /**
+     * Создание нового объявления с изображением.
+     * @param image файл изображения объявления
+     * @param properties свойства создаваемого объявления
+     * @param principal текущий авторизованный пользователь
+     * @return ID созданного объявления
+     */
     @Operation(summary = "Добавление объявления")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Объявление создано",
@@ -46,12 +66,17 @@ public class AdController {
     })
     @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<Integer> addAd(@Parameter(description = "файл изображения") @RequestParam("image") MultipartFile image,
-                                          @Parameter(description = "свойства объявления") @RequestPart("properties") CreateOrUpdateAd properties,
+                                          @Parameter(description = "свойства объявления") @RequestPart("properties") @Valid CreateOrUpdateAd properties,
                                           @Parameter(hidden = true) Principal principal) {
         Ad ad = adService.addAd(properties, image, principal.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(ad.getPk());
     }
 
+    /**
+     * Получение объявлений текущего пользователя.
+     * @param principal текущий авторизованный пользователь
+     * @return список объявлений пользователя
+     */
     @Operation(summary = "Получение объявлений авторизованного пользователя")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Список объявлений",
@@ -63,6 +88,11 @@ public class AdController {
         return ResponseEntity.ok(adService.getAdsMe(principal.getName()));
     }
 
+    /**
+     * Получение детальной информации об объявлении по ID.
+     * @param id ID объявления
+     * @return детальная информация об объявлении или 404
+     */
     @Operation(summary = "Получение информации об объявлении")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Информация об объявлении",
@@ -79,6 +109,14 @@ public class AdController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
+    /**
+     * Обновление информации об объявлении.
+     * Доступно только автору объявления или пользователю с ролью ADMIN.
+     * @param id ID объявления
+     * @param properties обновляемые данные
+     * @param principal текущий авторизованный пользователь
+     * @return обновлённое объявление или 404
+     */
     @Operation(summary = "Обновление информации об объявлении")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Объявление обновлено",
@@ -89,7 +127,7 @@ public class AdController {
     })
     @PatchMapping("/{id}")
     public ResponseEntity<Ad> updateAds(@Parameter(description = "id объявления") @PathVariable Integer id,
-                                         @RequestBody CreateOrUpdateAd properties,
+                                         @RequestBody @Valid CreateOrUpdateAd properties,
                                          @Parameter(hidden = true) Principal principal) {
         Optional<Ad> result = adService.updateAd(id, properties, principal.getName());
         if (result.isPresent()) {
@@ -98,6 +136,12 @@ public class AdController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
+    /**
+     * Удаление объявления.
+     * Доступно только автору объявления или пользователю с ролью ADMIN.
+     * @param id ID объявления
+     * @param principal текущий авторизованный пользователь
+     */
     @Operation(summary = "Удаление объявления")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Объявление удалено"),
@@ -111,6 +155,13 @@ public class AdController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Обновление изображения объявления.
+     * Доступно только автору объявления или пользователю с ролью ADMIN.
+     * @param id ID объявления
+     * @param image новое изображение
+     * @param principal текущий авторизованный пользователь
+     */
     @Operation(summary = "Обновление картинки объявления")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Картинка обновлена"),

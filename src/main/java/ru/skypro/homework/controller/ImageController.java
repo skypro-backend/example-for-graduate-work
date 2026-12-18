@@ -13,13 +13,24 @@ import ru.skypro.homework.service.ImageService;
 
 import java.util.Optional;
 
+/**
+ * Контроллер для получения изображений.
+ * Обеспечивает публичный доступ к загруженным изображениям по URL.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/images")
 public class ImageController {
 
+    /** Сервис управления изображениями */
     private final ImageService imageService;
 
+    /**
+     * Получение изображения по имени файла.
+     * Публичный эндпоинт для загрузки изображений фронтендом.
+     * @param filename имя файла изображения
+     * @return байты изображения или 404
+     */
     @Operation(summary = "Получение изображения по имени файла")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Изображение найдено"),

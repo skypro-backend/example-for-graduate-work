@@ -15,17 +15,28 @@ import ru.skypro.homework.dto.Comments;
 import ru.skypro.homework.dto.CreateOrUpdateComment;
 import ru.skypro.homework.service.CommentService;
 
+import javax.validation.Valid;
 import java.security.Principal;
 import java.util.Optional;
 
+/**
+ * Контроллер управления комментариями к объявлениям.
+ * Предоставляет CRUD-операции для комментариев с проверкой прав доступа.
+ */
 @CrossOrigin(value = "http://localhost:3000")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/ads")
 public class CommentController {
 
+    /** Сервис управления комментариями */
     private final CommentService commentService;
 
+    /**
+     * Получение комментариев к объявлению.
+     * @param id ID объявления
+     * @return список комментариев к объявлению
+     */
     @Operation(summary = "Получение комментариев объявления")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Список комментариев",
@@ -38,6 +49,13 @@ public class CommentController {
         return ResponseEntity.ok(commentService.getComments(id));
     }
 
+    /**
+     * Добавление комментария к объявлению.
+     * @param id ID объявления
+     * @param comment текст комментария
+     * @param principal текущий авторизованный пользователь
+     * @return созданный комментарий
+     */
     @Operation(summary = "Добавление комментария к объявлению")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Комментарий создан",
@@ -47,11 +65,20 @@ public class CommentController {
     })
     @PostMapping("/{id}/comments")
     public ResponseEntity<Comment> addComment(@Parameter(description = "id объявления") @PathVariable Integer id,
-                                               @RequestBody CreateOrUpdateComment comment,
+                                               @RequestBody @Valid CreateOrUpdateComment comment,
                                                @Parameter(hidden = true) Principal principal) {
         return ResponseEntity.ok(commentService.addComment(id, comment, principal.getName()));
     }
 
+    /**
+     * Обновление комментария.
+     * Доступно только автору комментария или пользователю с ролью ADMIN.
+     * @param adId ID объявления
+     * @param commentId ID комментария
+     * @param comment обновлённый текст
+     * @param principal текущий авторизованный пользователь
+     * @return обновлённый комментарий или 404
+     */
     @Operation(summary = "Обновление комментария")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Комментарий обновлён",
@@ -63,7 +90,7 @@ public class CommentController {
     @PatchMapping("/{adId}/comments/{commentId}")
     public ResponseEntity<Comment> updateComment(@Parameter(description = "id объявления") @PathVariable Integer adId,
                                                   @Parameter(description = "id комментария") @PathVariable Integer commentId,
-                                                  @RequestBody CreateOrUpdateComment comment,
+                                                  @RequestBody @Valid CreateOrUpdateComment comment,
                                                   @Parameter(hidden = true) Principal principal) {
         Optional<Comment> result = commentService.updateComment(adId, commentId, comment, principal.getName());
         if (result.isPresent()) {
@@ -72,6 +99,13 @@ public class CommentController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
+    /**
+     * Удаление комментария.
+     * Доступно только автору комментария или пользователю с ролью ADMIN.
+     * @param adId ID объявления
+     * @param commentId ID комментария
+     * @param principal текущий авторизованный пользователь
+     */
     @Operation(summary = "Удаление комментария")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Комментарий удалён"),
